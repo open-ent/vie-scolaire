@@ -124,6 +124,10 @@ export const HINTS: Record<string, Hint> = {
     text: "Les types de séance que l'enseignant choisit lorsqu'il note le contenu d'un cours.",
     example: "Cours, Travaux dirigés, Évaluation, Sortie pédagogique.",
   },
+  "cdt.inspection": {
+    text: "Indique, pour un inspecteur, les enseignants de l'établissement dont il peut consulter et viser le cahier de textes. Sans habilitation, l'inspecteur ne voit aucun cahier. Seuls le super-administrateur, l'administrateur local et la direction de l'établissement peuvent donner ou retirer une habilitation.",
+    example: "Habiliter Claire LEFEVRE (IA-IPR de lettres) pour Amélie MARTIN, professeure de français.",
+  },
   "cdt.audience": {
     text: "Active ou désactive le cahier de textes pour chaque classe ou groupe. Une classe désactivée n'apparaît plus dans la recherche du cahier de textes (l'enseignant ne peut plus y saisir de séance).",
   },

@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { asList, canDeleteType, CDT_SECTIONS, isInitialized, isValidTypeLabel, sortTypes, teachersLabel, typePayload, typeRoutes, withEnabled } from "./cdt";
 
 describe("paramétrage cahier de textes", () => {
-  it("expose les 4 entrées dans l'ordre de l'Angular", () => {
-    expect(CDT_SECTIONS.map((s) => s.id)).toEqual(["init", "homework", "session", "audience"]);
+  it("expose les 4 entrées de l'Angular, puis les habilitations d'inspection", () => {
+    expect(CDT_SECTIONS.map((s) => s.id)).toEqual(["init", "homework", "session", "audience", "inspection"]);
   });
   it("valide le libellé : 2 caractères minimum", () => {
     expect(isValidTypeLabel("Ex")).toBe(true);

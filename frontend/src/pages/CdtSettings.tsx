@@ -6,6 +6,9 @@ import { useTranslation } from "react-i18next";
 import { useStructure } from "../components/StructureContext";
 import { canDeleteType, CDT_SECTIONS, CdtAudience, CdtKind, CdtSection, CdtType, isValidTypeLabel, MAX_LABEL, teachersLabel, withEnabled } from "../lib/cdt";
 import { cdtService } from "../services/cdt.service";
+import { availableTeachers, habilitatedTeacherIds, personnelLabel, sortPersonnels } from "../lib/habilitations";
+import { habilitationService } from "../services/habilitation.service";
+import { teachingService } from "../services/settings.service";
 
 type Notice = { ok: boolean; text: string } | null;
 
@@ -318,7 +321,153 @@ const AudienceSettings = () => {
   );
 };
 
-/** Onglet « Cahier de texte » : menu de 4 sous-sections reprises du module cahier de textes (diary). */
+/**
+ * Habilitations d'inspection : pour un inspecteur choisi parmi les personnels de l'établissement, les enseignants
+ * dont il peut consulter et viser le cahier de textes. Ex. : habiliter Claire LEFEVRE pour Amélie MARTIN.
+ * Le serveur n'accepte les modifications que du super-administrateur, de l'ADML ou de la direction (401 sinon).
+ */
+const InspectionHabilitations = () => {
+  const { t } = useTranslation("viescolaire");
+  const structure = useStructure();
+  const qc = useQueryClient();
+  const tr = (k: string, d: string) => t(k, { defaultValue: d });
+  const [inspectorId, setInspectorId] = useState("");
+  const [teacherId, setTeacherId] = useState("");
+  const [notice, setNotice] = useState<Notice>(null);
+  const [busy, setBusy] = useState(false);
+
+  const personnels = useQuery({ queryKey: ["cdt", "personnels", structure.id], queryFn: () => habilitationService.personnels(structure.id) });
+  const teachers = useQuery({ queryKey: ["cdt", "teachers", structure.id], queryFn: () => teachingService.teachers(structure.id) });
+  const key = ["cdt", "habilitations", structure.id, inspectorId];
+  const habilitations = useQuery({ queryKey: key, queryFn: () => habilitationService.list(inspectorId, structure.id), enabled: !!inspectorId });
+
+  const habilitated = habilitatedTeacherIds(habilitations.data);
+  const allTeachers = teachers.data ?? [];
+  const nameOf = (id: string) => allTeachers.find((x) => x.id === id)?.displayName ?? id;
+  const candidates = availableTeachers(allTeachers, habilitated);
+  const refused = (e: unknown) => String((e as Error)?.message) === "401";
+
+  const add = async () => {
+    if (!inspectorId || !teacherId) return;
+    setBusy(true);
+    try {
+      await habilitationService.create(inspectorId, teacherId, structure.id);
+      setNotice({ ok: true, text: tr("cdt.inspection.created", "Habilitation créée.") });
+      setTeacherId("");
+      await qc.invalidateQueries({ queryKey: key });
+    } catch (e) {
+      setNotice({
+        ok: false,
+        text: refused(e)
+          ? tr("cdt.inspection.forbidden", "Seuls le super-administrateur, l'administrateur local et la direction de l'établissement peuvent modifier les habilitations.")
+          : tr("cdt.inspection.created.error", "Impossible de créer l'habilitation."),
+      });
+    }
+    setBusy(false);
+  };
+
+  const remove = async (id: string) => {
+    setBusy(true);
+    try {
+      await habilitationService.remove(inspectorId, id, structure.id);
+      setNotice({ ok: true, text: tr("cdt.inspection.deleted", "Habilitation retirée.") });
+      await qc.invalidateQueries({ queryKey: key });
+    } catch (e) {
+      setNotice({
+        ok: false,
+        text: refused(e)
+          ? tr("cdt.inspection.forbidden", "Seuls le super-administrateur, l'administrateur local et la direction de l'établissement peuvent modifier les habilitations.")
+          : tr("cdt.inspection.deleted.error", "Impossible de retirer l'habilitation."),
+      });
+    }
+    setBusy(false);
+  };
+
+  return (
+    <section aria-labelledby="vsco-cdt-inspection-title" data-vsco-cdt-inspection>
+      <h2 id="vsco-cdt-inspection-title" className="h4 mb-12">
+        {tr("cdt.inspection.title", "Habilitations d'inspection")}
+      </h2>
+      <Message notice={notice} />
+      {(personnels.isError || teachers.isError) && (
+        <p className="text-danger" role="alert" data-vsco-cdt-error>
+          {tr("cdt.inspection.load.error", "Impossible de charger les personnels ou les enseignants de l'établissement.")}
+        </p>
+      )}
+      <div className="mb-16" style={{ maxWidth: 420 }}>
+        <label htmlFor="vsco-inspector" className="form-label fw-bold">
+          {tr("cdt.inspection.inspector", "Inspecteur")}
+        </label>
+        <select
+          id="vsco-inspector"
+          className="form-select"
+          value={inspectorId}
+          onChange={(e) => {
+            setInspectorId(e.target.value);
+            setNotice(null);
+          }}
+          data-vsco-inspector-select
+        >
+          <option value="">{tr("cdt.inspection.inspector.choose", "Choisir un personnel")}</option>
+          {sortPersonnels(personnels.data ?? []).map((p) => (
+            <option key={p.id} value={p.id}>
+              {personnelLabel(p)}
+            </option>
+          ))}
+        </select>
+      </div>
+      {inspectorId && (
+        <>
+          {/* Titre lisible (15 px gras) : la police fine du thème rend les petits titres illisibles. */}
+          <h3 className="fw-bold mb-8" style={{ fontSize: 15, fontFamily: "inherit", textTransform: "none" }}>
+            {tr("cdt.inspection.habilitated", "Enseignants habilités")}
+          </h3>
+          {habilitations.isPending && <p role="status">{tr("loading", "Chargement")}</p>}
+          {habilitations.isError && (
+            <p className="text-danger" role="alert">
+              {tr("cdt.inspection.list.error", "Impossible de charger les habilitations de cet inspecteur.")}
+            </p>
+          )}
+          {habilitations.isSuccess && habilitated.length === 0 && (
+            <p data-vsco-habilitations-empty>{tr("cdt.inspection.none", "Aucun enseignant : cet inspecteur ne voit aucun cahier de textes.")}</p>
+          )}
+          {habilitated.length > 0 && (
+            <ul className="list-unstyled mb-16" data-vsco-habilitations>
+              {habilitated.map((id) => (
+                <li key={id} className="d-flex align-items-center gap-8 mb-4" data-vsco-habilitation={id}>
+                  <span>{nameOf(id)}</span>
+                  <Button type="button" variant="ghost" color="danger" size="sm" disabled={busy} onClick={() => remove(id)} data-vsco-habilitation-remove={id}>
+                    {tr("cdt.inspection.remove", "Retirer")}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="d-flex gap-8 align-items-end flex-wrap" style={{ maxWidth: 560 }}>
+            <div className="flex-grow-1">
+              <label htmlFor="vsco-inspection-teacher" className="form-label">
+                {tr("cdt.inspection.add.teacher", "Habiliter pour l'enseignant")}
+              </label>
+              <select id="vsco-inspection-teacher" className="form-select" value={teacherId} onChange={(e) => setTeacherId(e.target.value)} data-vsco-habilitation-teacher>
+                <option value="">{tr("cdt.inspection.teacher.choose", "Choisir un enseignant")}</option>
+                {candidates.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.displayName}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <Button type="button" color="primary" disabled={busy || !teacherId} onClick={add} data-vsco-habilitation-add>
+              {tr("cdt.inspection.add", "Habiliter")}
+            </Button>
+          </div>
+        </>
+      )}
+    </section>
+  );
+};
+
+/** Onglet « Cahier de texte » : les 4 sous-sections du module cahier de textes (diary), plus les habilitations d'inspection. */
 export const CdtSettings = () => {
   const { t } = useTranslation("viescolaire");
   const [current, setCurrent] = useState<CdtSection>("init");
@@ -348,6 +497,7 @@ export const CdtSettings = () => {
         {current === "homework" && <TypesSection kind="homework" />}
         {current === "session" && <TypesSection kind="session" />}
         {current === "audience" && <AudienceSettings />}
+        {current === "inspection" && <InspectionHabilitations />}
       </div>
     </div>
   );
