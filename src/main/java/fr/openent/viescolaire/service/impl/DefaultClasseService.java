@@ -597,9 +597,11 @@ public class DefaultClasseService extends SqlCrudService implements ClasseServic
         StringBuilder query = new StringBuilder();
         JsonObject params = new JsonObject();
 
-        query.append("MATCH (u:User {profiles:['Student']})--(:ProfileGroup)--(c:Class) ")
-                .append("WHERE c.id IN $idClasses ")
-                .append("WITH u, c MATCH (u)--(g) WHERE g:FunctionalGroup OR g:ManualGroup ")
+        // Ancrée sur les classes demandées (ArcadeDB) : partir de TOUS les élèves puis parcourir leurs relations sans
+        // sens ni type ne répondait plus (ex. classe ULIS : aucune réponse en 15 s, emploi du temps React vide).
+        query.append("MATCH (c:Class) WHERE c.id IN $idClasses ")
+                .append("MATCH (c)<-[:DEPENDS]-(:ProfileGroup)<-[:IN]-(u:User) WHERE 'Student' IN u.profiles ")
+                .append("WITH u, c MATCH (u)-[:IN]->(g) WHERE g:FunctionalGroup OR g:ManualGroup ")
                 .append("RETURN c.id as id_classe, c.name as name_classe, COLLECT(DISTINCT g.name) AS name_groups ,COLLECT(DISTINCT g.id) as id_groups");
         params.put("idClasses", new JsonArray(Arrays.asList(idClasses)));
 
