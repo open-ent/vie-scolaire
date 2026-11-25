@@ -123,6 +123,28 @@ export const HOLIDAYS_ZONES: Array<{ value: string; label: string }> = [
   { value: 'Wallis et Futuna', label: 'edt.zone.select.WallisEtFutuna' },
 ];
 
+/** Zone de vacances de l'établissement : retenue, et déduite de son académie. */
+export interface HolidaysZone {
+  zone: string | null;
+  source: 'ACADEMY' | 'MANUAL' | null;
+  academy: string | null;
+  detectedZone: string | null;
+  detectedAcademy: string | null;
+}
+
+export const getHolidaysZone = async (structureId: string): Promise<HolidaysZone | null> => {
+  const res = await fetch(`/edt/structures/${structureId}/holidays-zone`, base);
+  if (!res.ok) return null;
+  return (await res.json()) as HolidaysZone;
+};
+
+/** Force la zone (`zone`) ou revient à celle de l'académie (`null`) ; les vacances sont réimportées. */
+export const setHolidaysZone = async (structureId: string, zone: string | null): Promise<HolidaysZone> => {
+  const res = await fetch(`/edt/structures/${structureId}/holidays-zone`, { ...base, method: 'PUT', headers: mutHeaders(), body: JSON.stringify({ zone }) });
+  if (!res.ok) throw new Error(String(res.status));
+  return (await res.json()) as HolidaysZone;
+};
+
 /**
  * Initialise les données de l'année de l'établissement (dates, vacances de la zone) dans les modules
  * de vie scolaire, comme structureService.initStructureData de l'AngularJS. Dates « YYYY-MM-DD ».
@@ -151,4 +173,4 @@ export const getSchoolYear = async (structureId: string): Promise<{ start: strin
   return body?.id !== undefined && body.start_date && body.end_date ? { start: body.start_date.slice(0, 10), end: body.end_date.slice(0, 10) } : null;
 };
 
-export const api = { getStsReports, importSts, initStructureData, createCourseTag, updateCourseTag, deleteCourseTag, setCourseTagHidden, getCourseTags, getSchoolYear };
+export const api = { getStsReports, importSts, initStructureData, getHolidaysZone, setHolidaysZone, createCourseTag, updateCourseTag, deleteCourseTag, setCourseTagHidden, getCourseTags, getSchoolYear };
