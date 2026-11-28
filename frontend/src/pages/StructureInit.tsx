@@ -2,7 +2,6 @@ import { Button, Modal } from "@open-ent/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { HintText } from "../components/HintText";
 import { useStructure } from "../components/StructureContext";
 import { defaultYear, INIT_ZONES, initPayload, isValidInit, teachersCount } from "../lib/structureInit";
 import { initService } from "../services/init.service";
@@ -75,7 +74,7 @@ export const StructureInit = () => {
   return (
     <section data-vsco-init>
       <h2 className="h4 mb-16">{t("viescolaire.init.title", { defaultValue: "Initialisation de l'établissement" })}</h2>
-      <HintText id="school.initialisation" />
+      {/* L'aide « school.initialisation » est déjà affichée par l'onglet Établissement, au-dessus de l'écran. */}
       {notice && (
         <p className={notice.ok ? "text-success" : "text-danger"} role={notice.ok ? "status" : "alert"} data-vsco-message>
           {notice.text}
@@ -92,7 +91,7 @@ export const StructureInit = () => {
         <p className="mb-0">
           <strong>{t("viescolaire.init.teachers", { defaultValue: "Statut d'initialisation des enseignants" })} : </strong>
           {count > 0
-            ? t("viescolaire.init.teachersCount", { defaultValue: "{{count}} enseignant(s)", count })
+            ? t("viescolaire.init.teachersCount", { defaultValue: "[[count]] enseignant(s)", count })
             : t("viescolaire.init.teachersNone", { defaultValue: "aucun enseignant — lancez l'initialisation ci-dessous" })}
         </p>
       </div>
