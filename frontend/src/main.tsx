@@ -1,4 +1,5 @@
 import { AppHeader, EdificeThemeProvider, Layout } from "@open-ent/react";
+import { useQuery } from "@tanstack/react-query";
 import { StrictMode, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { I18nextProvider, useTranslation } from "react-i18next";
@@ -21,6 +22,8 @@ import { Services } from "./pages/Services";
 import { TimeSlots } from "./pages/TimeSlots";
 import { StructureInit } from "./pages/StructureInit";
 import { Trombinoscope } from "./pages/Trombinoscope";
+import { http } from "./services/http";
+import { SearchableSelect } from "./components/SearchableSelect";
 import { installTabStyle } from "./lib/tabStyle";
 import { Providers } from "./providers";
 import { contextOf, useMe } from "./services/queries";
@@ -113,15 +116,23 @@ const App = () => {
   const ctx = useMemo(() => contextOf(me.data), [me.data]);
   const sections = useMemo(() => visibleSections(ctx), [ctx]);
   const schoolTabs = useMemo(() => visibleSchoolTabs(ctx), [ctx]);
-  const structures = useMemo<Structure[]>(
-    () => (me.data?.structureIds ?? []).map((id, i) => ({ id, name: me.data?.structureNames[i] ?? id })),
-    [me.data],
-  );
+  // Super-administrateur : aucun établissement n'est « rattaché » à son compte, on lui propose tous ceux de la plateforme.
+  const allStructures = useQuery({
+    queryKey: ["all-structures"],
+    enabled: !!me.data?.superAdmin,
+    staleTime: Infinity,
+    queryFn: () => http().get<Array<{ id: string; name: string; UAI?: string }>>("/directory/structure/admin/list"),
+  });
+  const structures = useMemo<Structure[]>(() => {
+    if (me.data?.superAdmin && allStructures.data?.length) return allStructures.data.map((s) => ({ id: s.id, name: s.name + (s.UAI ? ` (${s.UAI})` : "") }));
+    return (me.data?.structureIds ?? []).map((id, i) => ({ id, name: me.data?.structureNames[i] ?? id }));
+  }, [me.data, allStructures.data]);
+  const pickOne = !me.data?.superAdmin; // un super-administrateur choisit lui-même (la première de 500 serait arbitraire)
   const [structureId, setStructureId] = useState<string>("");
   useEffect(() => {
-    if (!structureId && structures[0]) setStructureId(structures[0].id);
-  }, [structures, structureId]);
-  const structure = structures.find((s) => s.id === structureId) ?? structures[0];
+    if (pickOne && !structureId && structures[0]) setStructureId(structures[0].id);
+  }, [structures, structureId, pickOne]);
+  const structure = structures.find((s) => s.id === structureId) ?? (pickOne ? structures[0] : undefined);
 
   return (
     <Layout>
@@ -131,23 +142,24 @@ const App = () => {
         </h1>
       </AppHeader>
       {me.isLoading && <p>{t("viescolaire.loading", { defaultValue: "Chargement…" })}</p>}
-      {me.data && !structure && <p className="text-muted">{t("viescolaire.no.structure", { defaultValue: "Aucun établissement rattaché à ce compte." })}</p>}
+      {(me.isLoading || allStructures.isLoading) && <p>{t("viescolaire.loading", { defaultValue: "Chargement…" })}</p>}
+      {me.data && structures.length > 1 && (
+        <div className="mb-16" style={{ maxWidth: 520 }}>
+          <SearchableSelect
+            id="vsco-structure"
+            label={t("viescolaire.structure", { defaultValue: "Établissement" })}
+            value={structure?.id ?? ""}
+            onChange={setStructureId}
+            options={structures.map((s) => ({ value: s.id, label: s.name }))}
+            placeholder={t("viescolaire.structure.choose", { defaultValue: "Choisir un établissement" })}
+            hint={t("viescolaire.structure.hint", { defaultValue: "Saisissez une partie du nom ou le numéro UAI pour réduire la liste. Exemple : « Mendès » ou « 0291104T »." })}
+          />
+        </div>
+      )}
+      {me.data && !structure && structures.length > 1 && <p className="text-muted">{t("viescolaire.structure.pick", { defaultValue: "Choisissez un établissement pour afficher ses paramétrages." })}</p>}
+      {me.data && !structure && structures.length <= 1 && !allStructures.isLoading && <p className="text-muted">{t("viescolaire.no.structure", { defaultValue: "Aucun établissement rattaché à ce compte." })}</p>}
       {structure && (
         <StructureContext.Provider value={structure}>
-          {structures.length > 1 && (
-            <div className="mb-16" style={{ maxWidth: 420 }}>
-              <label htmlFor="vsco-structure" className="form-label">
-                {t("viescolaire.structure", { defaultValue: "Établissement" })}
-              </label>
-              <select id="vsco-structure" className="form-select" value={structure.id} onChange={(e) => setStructureId(e.target.value)} data-vsco-structure>
-                {structures.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
           <HashRouter>
             <Tabs
               items={sections.map((id) => ({ id, text: t(SECTION_LABEL[id][0], { defaultValue: SECTION_LABEL[id][1] }) }))}
