@@ -22,6 +22,11 @@ public class GroupingRights implements ResourcesProvider {
 
     @Override
     public void authorize(final HttpServerRequest resourceRequest, Binding binding, final UserInfos user, final Handler<Boolean> handler) {
+        // Le super-administrateur de la plateforme n'est rattaché à aucun établissement et n'a aucun rôle : il paramètre tous les établissements.
+        if (user != null && user.isADMC()) {
+            handler.handle(true);
+            return;
+        }
         resourceRequest.pause();
         String id = resourceRequest.getParam(Field.ID);
         checkGroupingsRights(user, id)

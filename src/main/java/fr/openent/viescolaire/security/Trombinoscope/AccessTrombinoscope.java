@@ -10,6 +10,11 @@ import org.entcore.common.user.UserInfos;
 public class AccessTrombinoscope implements ResourcesProvider {
     @Override
     public void authorize(HttpServerRequest request, Binding binding, UserInfos userInfo, Handler<Boolean> handler) {
+        // Le super-administrateur de la plateforme n'est rattaché à aucun établissement et n'a aucun rôle : il paramètre tous les établissements.
+        if (userInfo != null && userInfo.isADMC()) {
+            handler.handle(true);
+            return;
+        }
         String structureId = request.getParam(Field.STRUCTUREID);
         String studentId = request.getParam(Field.STUDENTID);
         boolean result = true;
