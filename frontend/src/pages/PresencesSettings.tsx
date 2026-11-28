@@ -888,8 +888,8 @@ const PresencesContent = ({ notify }: { notify: Notify }) => {
     }
   };
 
-  const scrollTo = (anchor: string, block: ScrollLogicalPosition) =>
-    document.querySelector(`[data-vsco-presences-section="${anchor}"]`)?.scrollIntoView({ behavior: "smooth", block, inline: "nearest" });
+  // Rubriques en onglets (comme les autres écrans) : une seule est affichée à la fois.
+  const [current, setCurrent] = useState<string>(NAV[0][0]);
 
   return (
     <div data-vsco-presences-content>
@@ -904,36 +904,44 @@ const PresencesContent = ({ notify }: { notify: Notify }) => {
         </div>
       )}
 
-      <nav aria-label={tr("presences.title", "Présences")} className="d-flex flex-wrap gap-8 mb-16" data-vsco-presences-nav>
-        {NAV.map(([anchor, k, d, block]) => (
-          <button key={anchor} type="button" className="btn btn-sm btn-outline-secondary" onClick={() => scrollTo(anchor, block)} data-vsco-presences-nav-item={anchor}>
-            {tr(k, d)}
-          </button>
-        ))}
+      <nav aria-label={tr("presences.title", "Présences")}>
+        <ul className="nav nav-tabs vsco-tabs flex-wrap mb-16" role="tablist" data-vsco-presences-nav>
+          {NAV.map(([anchor, k, d]) => (
+            <li className="nav-item" key={anchor} role="presentation">
+              <button type="button" role="tab" aria-selected={current === anchor} className={`nav-link${current === anchor ? " active" : ""}`} onClick={() => setCurrent(anchor)} data-vsco-presences-nav-item={anchor}>
+                {tr(k, d)}
+              </button>
+            </li>
+          ))}
+        </ul>
       </nav>
 
-      <ReasonSection kind="absence" notify={notify} />
-      <ReasonSection kind="lateness" notify={notify} />
-      <MultipleSlotsSection notify={notify} />
-      <CatalogSection id="action" notify={notify} />
-      <AlertSection notify={notify} />
-      <CatalogSection id="discipline" notify={notify} />
-
-      <SectionCard anchor="incidents" title={tr("incidents.title", "Incidents")}>
-        <CatalogSection id="incidentType" notify={notify} nested />
-        <CatalogSection id="place" notify={notify} nested />
-        <CatalogSection id="protagonist" notify={notify} nested />
-        <CatalogSection id="seriousness" notify={notify} nested />
-        <CatalogSection id="partner" notify={notify} nested />
-      </SectionCard>
-
-      <CatalogSection id="punishmentType" notify={notify} />
-
-      <SectionCard anchor="massmailing" title={tr("presences.publipostage", "Publipostage")}>
-        <MassmailingTemplates />
-      </SectionCard>
-
-      <StatisticsSection notify={notify} />
+      {current === "absence" && (
+        <>
+          <ReasonSection kind="absence" notify={notify} />
+          <ReasonSection kind="lateness" notify={notify} />
+        </>
+      )}
+      {current === "multiple-slots" && <MultipleSlotsSection notify={notify} />}
+      {current === "action" && <CatalogSection id="action" notify={notify} />}
+      {current === "alert" && <AlertSection notify={notify} />}
+      {current === "discipline" && <CatalogSection id="discipline" notify={notify} />}
+      {current === "incidents" && (
+        <SectionCard anchor="incidents" title={tr("incidents.title", "Incidents")}>
+          <CatalogSection id="incidentType" notify={notify} nested />
+          <CatalogSection id="place" notify={notify} nested />
+          <CatalogSection id="protagonist" notify={notify} nested />
+          <CatalogSection id="seriousness" notify={notify} nested />
+          <CatalogSection id="partner" notify={notify} nested />
+        </SectionCard>
+      )}
+      {current === "punishment" && <CatalogSection id="punishmentType" notify={notify} />}
+      {current === "massmailing" && (
+        <SectionCard anchor="massmailing" title={tr("presences.publipostage", "Publipostage")}>
+          <MassmailingTemplates />
+        </SectionCard>
+      )}
+      {current === "statistics" && <StatisticsSection notify={notify} />}
     </div>
   );
 };
