@@ -476,7 +476,7 @@ export const CdtSettings = () => {
     <div data-vsco-cdt>
       {/* Sous-sections en onglets (comme les sous-onglets de « Établissement »), plus de menu vertical à gauche. */}
       <nav aria-label={t("viescolaire.cdt.title", { defaultValue: "Cahier de texte" })}>
-        <ul className="nav nav-tabs flex-wrap mb-16" role="tablist" data-vsco-cdt-menu>
+        <ul className="nav nav-tabs vsco-tabs flex-wrap mb-16" role="tablist" data-vsco-cdt-menu>
           {CDT_SECTIONS.map((s) => (
             <li key={s.id} className="nav-item" role="presentation">
               <button

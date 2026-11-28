@@ -20,6 +20,7 @@ import { SchoolYear } from "./pages/SchoolYear";
 import { Services } from "./pages/Services";
 import { TimeSlots } from "./pages/TimeSlots";
 import { Trombinoscope } from "./pages/Trombinoscope";
+import { installTabStyle } from "./lib/tabStyle";
 import { Providers } from "./providers";
 import { contextOf, useMe } from "./services/queries";
 
@@ -53,7 +54,7 @@ const SCHOOL_LABEL: Record<SchoolTabId, [string, string]> = {
 const Tabs = ({ items, base, label, attr }: { items: Array<{ id: string; text: string }>; base: string; label: string; attr: string }) => {
   const { pathname } = useLocation();
   return (
-    <ul className="nav nav-tabs mb-16" role="tablist" aria-label={label}>
+    <ul className="nav nav-tabs vsco-tabs mb-16" role="tablist" aria-label={label}>
       {items.map((x) => {
         const active = pathname === `${base}${x.id}` || pathname.startsWith(`${base}${x.id}/`);
         return (
@@ -105,6 +106,7 @@ const Section = ({ sections, canInitEdt }: { sections: SectionId[]; canInitEdt: 
 
 const App = () => {
   const { t } = useTranslation("viescolaire");
+  useEffect(() => installTabStyle(), []);
   const me = useMe();
   const ctx = useMemo(() => contextOf(me.data), [me.data]);
   const sections = useMemo(() => visibleSections(ctx), [ctx]);

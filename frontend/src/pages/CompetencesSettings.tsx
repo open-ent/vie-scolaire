@@ -87,7 +87,7 @@ export const CompetencesSettings = () => {
         <div data-vsco-comp-panel>
           {/* Rubriques en onglets (comme les sous-onglets de « Établissement »), plus de menu vertical à gauche. */}
           <nav aria-label={tr("evaluations.competences.title", "Compétences")}>
-            <ul className="nav nav-tabs flex-wrap mb-16" role="tablist" data-vsco-comp-nav>
+            <ul className="nav nav-tabs vsco-tabs flex-wrap mb-16" role="tablist" data-vsco-comp-nav>
               {sections.map((s) => (
                 <li className="nav-item" key={s.id} role="presentation">
                   <button type="button" role="tab" aria-selected={current === s.id} className={`nav-link${current === s.id ? " active" : ""}`} aria-current={current === s.id ? "page" : undefined} onClick={() => setWanted(s.id)} data-vsco-comp-section-link={s.id}>
