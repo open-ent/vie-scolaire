@@ -3,6 +3,7 @@ import { MassmailingTemplates } from "../components/MassmailingTemplates";
 import { Button, Modal } from "@open-ent/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { isForbidden } from "../lib/httpError";
 import { useTranslation } from "react-i18next";
 import { useStructure } from "../components/StructureContext";
 import { hasWorkflow } from "../lib/access";
@@ -873,10 +874,13 @@ const PresencesContent = ({ notify }: { notify: Notify }) => {
   const { id: structureId } = useStructure();
   const qc = useQueryClient();
   const me = useMe();
-  const status = useQuery({ queryKey: ["presencesInit", structureId], queryFn: () => presencesInitService.status(structureId) });
+  const status = useQuery({ queryKey: ["presencesInit", structureId], queryFn: () => presencesInitService.status(structureId), retry: false });
   const has1D = hasWorkflow(me.data?.actions, INIT_RIGHTS.oneD);
   const has2D = hasWorkflow(me.data?.actions, INIT_RIGHTS.twoD);
   const buttons = status.isSuccess ? initButtons(status.data, has1D, has2D) : [];
+  // Sans le droit de gestion des présences sur l'établissement (ex. super-administrateur sans rôle), tous les appels du module
+  // répondent 401 : un seul message clair remplace la pile d'erreurs « Une erreur est survenue ».
+  const denied = isForbidden(status.error);
 
   const init = async (type: InitType) => {
     try {
@@ -890,6 +894,14 @@ const PresencesContent = ({ notify }: { notify: Notify }) => {
 
   // Rubriques en onglets (comme les autres écrans) : une seule est affichée à la fois.
   const [current, setCurrent] = useState<string>(NAV[0][0]);
+
+  if (denied) {
+    return (
+      <p className="text-danger" role="alert" data-vsco-presences-denied>
+        {tr("presences.react.denied", "Votre compte n'a pas le droit de gérer les présences sur cet établissement : les réglages ne peuvent pas être affichés. Il faut un rôle donnant l'accès au paramétrage des présences sur cet établissement.")}
+      </p>
+    );
+  }
 
   return (
     <div data-vsco-presences-content>

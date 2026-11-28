@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useStructure } from "../components/StructureContext";
 import { defaultYear, INIT_ZONES, initPayload, isValidInit, teachersCount } from "../lib/structureInit";
+import { isForbidden } from "../lib/httpError";
 import { initService } from "../services/init.service";
 
 type Notice = { ok: boolean; text: string } | null;
@@ -28,7 +29,7 @@ export const StructureInit = () => {
   const statusKey = ["structure-init", structure.id];
   const status = useQuery({ queryKey: [...statusKey, "status"], queryFn: () => initService.status(structure.id), retry: false });
   const teachers = useQuery({ queryKey: [...statusKey, "teachers"], queryFn: () => initService.teachers(structure.id), retry: false });
-  const denied = [status.error, teachers.error].some((e) => /40[13]/.test(String((e as { status?: number; message?: string } | null)?.status ?? (e as Error | null)?.message ?? "")));
+  const denied = isForbidden(status.error) || isForbidden(teachers.error);
   const initialized = !!status.data?.initialized;
   const count = teachersCount(teachers.data);
   const valid = isValidInit(start, end, zone);
