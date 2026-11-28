@@ -75,7 +75,7 @@ export const Periods = () => {
     <section data-vsco-periods>
       <h2 className="h4 mb-16">{t("viescolaire.periode.set", { defaultValue: "Paramétrage des périodes" })}</h2>
 
-      <ul className="nav nav-pills mb-16" role="tablist" data-vsco-period-families>
+      <ul className="nav nav-tabs vsco-tabs flex-wrap mb-16" role="tablist" data-vsco-period-families>
         {families.map((f) => (
           <li key={f} className="nav-item" role="presentation">
             <button type="button" role="tab" aria-selected={family === f} className={`nav-link${family === f ? " active" : ""}`} onClick={() => { setFamily(f); setSelected([]); }} data-vsco-period-family={f}>

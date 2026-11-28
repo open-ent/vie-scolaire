@@ -19,7 +19,7 @@ export const EdtSettings = ({ canInit }: { canInit: boolean }) => {
   const shown = sections.some((s) => s.id === current) ? current : sections[0].id;
   return (
     <section data-vsco-edt>
-      <ul className="nav nav-pills mb-16" role="tablist" aria-label="Emploi du temps">
+      <ul className="nav nav-tabs vsco-tabs flex-wrap mb-16" role="tablist" aria-label="Emploi du temps">
         {sections.map((s) => (
           <li key={s.id} className="nav-item" role="presentation">
             <button type="button" role="tab" aria-selected={shown === s.id} className={`nav-link${shown === s.id ? " active" : ""}`} onClick={() => setCurrent(s.id)} data-vsco-edt-section={s.id}>
