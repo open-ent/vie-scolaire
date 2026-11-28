@@ -5,9 +5,18 @@ import { useTranslation } from "react-i18next";
 import { useStructure } from "../components/StructureContext";
 import { defaultYear, INIT_ZONES, initPayload, isValidInit, teachersCount } from "../lib/structureInit";
 import { isForbidden } from "../lib/httpError";
-import { initService } from "../services/init.service";
+import { initService, ModulesConfig } from "../services/init.service";
 
 type Notice = { ok: boolean; text: string } | null;
+
+/** Applications de vie scolaire proposées par la plateforme : nom, rôle en une phrase, exemple d'usage. */
+const MODULES: Array<{ key: keyof ModulesConfig; label: [string, string]; desc: [string, string] }> = [
+  { key: "competences", label: ["viescolaire.modules.competences", "Compétences"], desc: ["viescolaire.modules.competences.desc", "Évaluation par compétences et niveaux. Exemple : le niveau « Maîtrise satisfaisante » d'un élève figure sur son bulletin."] },
+  { key: "presences", label: ["viescolaire.modules.presences", "Présences"], desc: ["viescolaire.modules.presences.desc", "Gestion des absences et retards. Exemple : l'enseignant fait l'appel de 8 h à 9 h en 6e A."] },
+  { key: "diary", label: ["viescolaire.modules.diary", "Cahier de texte"], desc: ["viescolaire.modules.diary.desc", "Journal de bord et devoirs. Exemple : « Exercices 3 et 4 page 52 » à rendre pour jeudi."] },
+  { key: "edt", label: ["viescolaire.modules.edt", "Emploi du temps"], desc: ["viescolaire.modules.edt.desc", "Planification des cours et des créneaux. Exemple : mathématiques en 6e A le lundi de 8 h à 9 h."] },
+  { key: "massmailing", label: ["viescolaire.modules.massmailing", "Envoi massif"], desc: ["viescolaire.modules.massmailing.desc", "Communication en masse aux familles. Exemple : un courrier à toutes les familles de la 6e A."] },
+];
 
 /**
  * Initialisation de l'établissement (second degré) : crée d'un coup l'année scolaire, la trame horaire par défaut, les
@@ -26,6 +35,7 @@ export const StructureInit = () => {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
 
+  const modules = useQuery({ queryKey: ["vsco-modules"], queryFn: () => initService.modules(), retry: false, staleTime: Infinity });
   const statusKey = ["structure-init", structure.id];
   const status = useQuery({ queryKey: [...statusKey, "status"], queryFn: () => initService.status(structure.id), retry: false });
   const teachers = useQuery({ queryKey: [...statusKey, "teachers"], queryFn: () => initService.teachers(structure.id), retry: false });
@@ -99,6 +109,28 @@ export const StructureInit = () => {
             ? t("viescolaire.init.teachersCount", { defaultValue: "[[count]] enseignant(s)", count })
             : t("viescolaire.init.teachersNone", { defaultValue: "aucun enseignant — lancez l'initialisation ci-dessous" })}
         </p>
+      </div>
+
+      <h3 className="h5 mb-12">{t("viescolaire.modules.title", { defaultValue: "Modules disponibles" })}</h3>
+      <p className="text-muted">
+        {t("viescolaire.modules.intro", { defaultValue: "Les applications de vie scolaire proposées par la plateforme. Un module inactif n'a pas d'onglet dans cet écran. Exemple : sans « Envoi massif » actif, aucun courrier de masse n'est possible." })}
+      </p>
+      <div className="d-flex flex-wrap gap-16 mb-24" data-vsco-modules>
+        {modules.isError && <p className="text-danger" role="alert">{t("viescolaire.modules.error", { defaultValue: "Impossible de lire la liste des modules." })}</p>}
+        {MODULES.map((m) => {
+          const on = !!modules.data?.[m.key];
+          return (
+            <div key={m.key} className="card p-16" style={{ width: 260 }} data-vsco-module={m.key} data-vsco-module-active={on ? "true" : "false"}>
+              <div className="d-flex justify-content-between align-items-start gap-8 mb-8">
+                <strong style={{ fontSize: "16px" }}>{t(m.label[0], { defaultValue: m.label[1] })}</strong>
+                <span style={{ display: "inline-block", backgroundColor: on ? "#1a7a38" : "#495057", color: "#fff", fontSize: "14px", fontWeight: 700, padding: "3px 10px", borderRadius: 6 }}>
+                  {on ? t("viescolaire.modules.on", { defaultValue: "Actif" }) : t("viescolaire.modules.off", { defaultValue: "Inactif" })}
+                </span>
+              </div>
+              <span className="text-muted small">{t(m.desc[0], { defaultValue: m.desc[1] })}</span>
+            </div>
+          );
+        })}
       </div>
 
       <h3 className="h5 mb-12">{t("viescolaire.init.form", { defaultValue: "Lancer l'initialisation" })}</h3>
