@@ -20,6 +20,16 @@ describe("onglets principaux", () => {
   });
 });
 
+describe("super-administrateur", () => {
+  it("voit tous les onglets dont le service est activé, sans application ni droit nominatif", () => {
+    expect(visibleSections({ superAdmin: true, services })).toEqual(["ecole", "competences", "presences", "diary", "edt"]);
+    expect(visibleSections({ superAdmin: true, services: { diary: true } })).toEqual(["ecole", "diary"]);
+  });
+  it("voit tous les sous-onglets de l'école, initialisation comprise", () => {
+    expect(visibleSchoolTabs({ superAdmin: true })).toEqual(["annee", "periodes", "exclusions", "creneaux", "services", "regroupements", "trombinoscope", "initialisation"]);
+  });
+});
+
 describe("sous-onglets de l'école", () => {
   it("sans droit de gestion : périodes et regroupements seulement", () => {
     expect(visibleSchoolTabs({})).toEqual(["periodes", "regroupements"]);

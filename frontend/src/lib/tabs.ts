@@ -19,20 +19,21 @@ export interface Context {
   services?: Services;
 }
 
-/** Onglets principaux visibles : « École » toujours, les autres selon l'application accessible et le service activé. */
+/** Onglets principaux visibles : « École » toujours, les autres selon l'application accessible et le service activé (le super-administrateur accède à toutes les applications). */
 export const visibleSections = (c: Context): SectionId[] => {
   const s = c.services ?? {};
   const out: SectionId[] = ["ecole"];
-  if (s.competences && canAccessApp(c.apps, "/competences")) out.push("competences");
-  if (s.presences && canAccessApp(c.apps, "/presences") && !isDirector1DNonAdmc(c.actions, !!c.superAdmin)) out.push("presences");
-  if (s.diary && canAccessApp(c.apps, "/diary")) out.push("diary");
-  if (s.edt && canAccessApp(c.apps, "/edt") && !isDirector1DNonAdmc(c.actions, !!c.superAdmin)) out.push("edt");
+  if (s.competences && (c.superAdmin || canAccessApp(c.apps, "/competences"))) out.push("competences");
+  if (s.presences && (c.superAdmin || canAccessApp(c.apps, "/presences")) && !isDirector1DNonAdmc(c.actions, !!c.superAdmin)) out.push("presences");
+  if (s.diary && (c.superAdmin || canAccessApp(c.apps, "/diary"))) out.push("diary");
+  if (s.edt && (c.superAdmin || canAccessApp(c.apps, "/edt")) && !isDirector1DNonAdmc(c.actions, !!c.superAdmin)) out.push("edt");
   return out;
 };
 
 /** Sous-onglets de l'onglet « École » visibles (certains exigent un droit de gestion). */
 export const visibleSchoolTabs = (c: Context): SchoolTabId[] => {
-  const can = (r: string) => hasWorkflow(c.actions, r);
+  // Le super-administrateur n'a ni droits nominatifs ni applications rattachées : il voit tout.
+  const can = (r: string) => !!c.superAdmin || hasWorkflow(c.actions, r);
   const out: SchoolTabId[] = [];
   if (can(RIGHTS.periodYearManage)) out.push("annee");
   out.push("periodes");
@@ -42,7 +43,7 @@ export const visibleSchoolTabs = (c: Context): SchoolTabId[] => {
   out.push("regroupements");
   if (can(RIGHTS.paramTrombinoscope)) out.push("trombinoscope");
   // Initialisation : administrateur de l'établissement (droit d'initialisation) ou super-administrateur.
-  if (can(RIGHTS.initData) || c.superAdmin) out.push("initialisation");
+  if (can(RIGHTS.initData)) out.push("initialisation");
   return out;
 };
 
