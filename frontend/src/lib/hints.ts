@@ -18,18 +18,23 @@ export const HINTS: Record<string, Hint> = {
   // ── onglets principaux ──
   "tab.ecole": {
     text: "Les réglages de base de l'établissement, partagés par toutes les applications de vie scolaire (absences, notes, cahier de textes, emploi du temps) : l'année, ses périodes, les horaires, qui enseigne quoi.",
+    example: "On commence par l'année (du 1er septembre 2026 au 4 juillet 2027), puis les trimestres, les plages horaires (8 h à 17 h) et qui enseigne les mathématiques en 6e A.",
   },
   "tab.competences": {
     text: "Les réglages de l'application Compétences : comment les élèves sont évalués (niveaux de maîtrise, compétences du socle commun) et ce qui figure sur les bulletins et les bilans de fin de cycle.",
+    example: "Un élève de 4e A obtient le niveau « Maîtrise satisfaisante » en « Écrire » ; ce niveau apparaît sur son bulletin et compte pour le bilan de fin de cycle 4.",
   },
   "tab.presences": {
     text: "Les réglages de l'application Présences : les motifs d'absence et de retard proposés lors de l'appel, les alertes envoyées à la vie scolaire, les courriers adressés aux familles.",
+    example: "Motif d'absence « Rendez-vous médical » (justifié), alerte envoyée à la vie scolaire dès 3 absences sans motif, courrier aux familles pour un retard.",
   },
   "tab.diary": {
     text: "Les réglages du cahier de textes : les types de devoirs et de séances que les enseignants peuvent choisir, et les classes qui tiennent un cahier de textes.",
+    example: "Types de devoir « Exercices » et « Leçon à apprendre » ; le cahier de textes est tenu pour la 6e A mais pas pour le groupe de soutien.",
   },
   "tab.edt": {
     text: "Les réglages de l'emploi du temps : préparer l'année, importer les emplois du temps fournis par l'Éducation nationale, nommer les types de cours.",
+    example: "En septembre : « Initialiser » l'année du 1er septembre 2026 au 4 juillet 2027 en zone B, puis importer les fichiers de STS-Web, puis créer l'étiquette « Demi-classe » (abréviation « 1/2 »).",
   },
 
   // ── Établissement ──
@@ -81,15 +86,19 @@ export const HINTS: Record<string, Hint> = {
   },
   "comp.visibilityAverage": {
     text: "Décide si le niveau calculé automatiquement apparaît, pour chaque domaine, sur le bilan de fin de cycle (la synthèse de ce que l'élève maîtrise à la fin d'un cycle d'enseignement).",
+    example: "Pour le domaine « Les langages pour penser et communiquer », choisir d'afficher le niveau calculé (ex. « Maîtrise satisfaisante ») : il apparaît sur le bilan de fin de cycle ; le masquer l'en retire.",
   },
   "comp.visibilityDnb": {
     text: "Décide si le barème du diplôme national du brevet (sur 400 points) apparaît sur le bilan de fin de cycle.",
+    example: "Affiché, le bilan de fin de cycle de 3e montre par exemple « 312 / 400 » ; masqué, ce total n'apparaît pas.",
   },
   "comp.items": {
     text: "Les compétences du socle commun que les enseignants peuvent évaluer. Vous pouvez masquer celles que l'établissement n'utilise pas, en ajouter, ou les renommer ; « Réinitialiser » revient à la liste d'origine.",
+    example: "Masquer l'item « Pratiquer des langages » si l'établissement ne l'évalue pas, ou renommer « Écrire » en « Rédiger un texte ».",
   },
   "comp.links": {
     text: "Le cycle d'enseignement de chaque classe (cycle 3 : CM1 à 6e, cycle 4 : 5e à 3e). Il détermine les compétences et le bilan de fin de cycle de la classe.",
+    example: "La 6e A est rattachée au cycle 3 ; la 5e B, la 4e A et la 3e C au cycle 4.",
   },
   "comp.projects": {
     text: "Les projets pédagogiques inscrits sur les bulletins : les enseignements pratiques interdisciplinaires (travaux menés par plusieurs matières), l'accompagnement personnalisé et les parcours éducatifs (avenir, citoyen, santé, artistique et culturel).",
@@ -97,6 +106,7 @@ export const HINTS: Record<string, Hint> = {
   },
   "comp.services": {
     text: "Pour chaque service d'enseignement : la modalité (le code officiel de la matière), son coefficient, et si elle est évaluée. Les petits yeux choisissent quels enseignants apparaissent sur les bulletins.",
+    example: "Service « Mathématiques — 6e A — M. Martin » : modalité « Matière évaluée », coefficient 4 ; l'œil de M. Martin est ouvert, son nom figure donc sur le bulletin.",
   },
   "comp.subjects": {
     text: "Un titre de matière différent de celui de l'administration, pour qu'il apparaisse sous cette forme sur les bulletins.",
@@ -104,6 +114,7 @@ export const HINTS: Record<string, Hint> = {
   },
   "comp.absences": {
     text: "Reprend dans les bulletins les absences et retards enregistrés dans l'application Présences, pour une période donnée.",
+    example: "Choisir le trimestre 1 : les 4 demi-journées d'absence et les 2 retards de l'élève, saisis dans Présences, sont reportés sur son bulletin du trimestre 1.",
   },
   "comp.opinions": {
     text: "La liste des avis que le conseil de classe peut choisir pour chaque élève sur le bulletin.",
@@ -111,14 +122,17 @@ export const HINTS: Record<string, Hint> = {
   },
   "comp.program": {
     text: "Les domaines et sous-domaines du programme proposés pour le bilan périodique, afin de décrire ce qui a été travaillé pendant la période.",
+    example: "Pour le trimestre 2, cocher « Nombres et calculs » et « Espace et géométrie » : le bilan périodique de mathématiques indique que ces domaines ont été travaillés.",
   },
   "comp.order": {
     text: "L'ordre dans lequel les matières apparaissent sur les bulletins et les relevés de notes (par glisser-déposer, ou avec les flèches).",
+    example: "Faire passer « Français » avant « Mathématiques », puis « Histoire-géographie » : le bulletin suit cet ordre.",
   },
 
   // ── Cahier de textes ──
   "cdt.init": {
     text: "À faire une fois, en début de vie du cahier de textes : crée les types de devoirs et de séances par défaut pour que les enseignants puissent commencer à l'utiliser.",
+    example: "Cliquer une seule fois sur « Lancer l'initialisation » : les types de devoirs et de séances par défaut sont créés et les enseignants peuvent aussitôt remplir le cahier de textes ; refaire l'opération ne remplace rien.",
   },
   "cdt.homework": {
     text: "Les types de travail à faire que l'enseignant choisit lorsqu'il donne un devoir à ses élèves.",
@@ -134,6 +148,7 @@ export const HINTS: Record<string, Hint> = {
   },
   "cdt.audience": {
     text: "Active ou désactive le cahier de textes pour chaque classe ou groupe. Une classe désactivée n'apparaît plus dans la recherche du cahier de textes (l'enseignant ne peut plus y saisir de séance).",
+    example: "Désactiver le groupe « Soutien 6e » : les enseignants ne le trouvent plus quand ils cherchent une classe dans le cahier de textes, la 6e A reste active.",
   },
 
   // ── Emploi du temps ──
@@ -143,9 +158,11 @@ export const HINTS: Record<string, Hint> = {
   },
   "edt.import": {
     text: "Importe les emplois du temps de l'établissement depuis deux fichiers fournis par le logiciel d'emploi du temps de l'Éducation nationale (STS-Web). Un rapport est conservé après chaque import.",
+    example: "Déposer les deux fichiers de STS-Web de l'établissement (ex. 0291104T) : le rapport indique 120 cours importés et 2 lignes ignorées avec leur raison.",
   },
   "edt.labels": {
     text: "Les étiquettes qui qualifient un cours dans l'emploi du temps (par exemple pour distinguer un cours en demi-classe ou en visioconférence), avec une abréviation et une couleur.",
+    example: "Créer l'étiquette « Demi-classe » avec l'abréviation « 1/2 » et la couleur orange : les cours concernés l'affichent dans l'emploi du temps.",
   },
 
   // ── Présences ──
@@ -159,6 +176,7 @@ export const HINTS: Record<string, Hint> = {
   },
   "presences.multiple-slots": {
     text: "Permet de faire un seul appel pour plusieurs créneaux consécutifs d'un même cours, par exemple deux heures de suite.",
+    example: "Un cours de 2 heures de 8 h à 10 h : l'enseignant fait un seul appel pour 8 h-9 h et 9 h-10 h au lieu de deux.",
   },
   "presences.action": {
     text: "Les suites que la vie scolaire peut noter à propos d'une absence ou d'un retard, avec une abréviation de dix caractères au plus.",
@@ -170,9 +188,11 @@ export const HINTS: Record<string, Hint> = {
   },
   "presences.statistics": {
     text: "La façon dont les absences sont comptées dans les statistiques : par jour, par demi-journée ou par créneau horaire.",
+    example: "Un élève absent le lundi matin : 1 demi-journée en comptage par demi-journée, 1 jour (partiel) par jour, et 4 créneaux de 1 h en comptage par créneau.",
   },
   "presences.discipline": {
     text: "Les motifs de discipline (comportement) qu'un enseignant peut signaler dans l'application Présences.",
+    example: "« Bavardage répété » ou « Oubli de matériel » : l'enseignant le choisit dans la liste pour signaler l'incident à la vie scolaire.",
   },
   "presences.incidents": {
     text: "Les listes utilisées pour déclarer un incident : types d'incident, lieux, types de personnes impliquées, niveaux de gravité (avec une couleur) et partenaires extérieurs.",
