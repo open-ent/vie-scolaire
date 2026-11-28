@@ -84,19 +84,20 @@ export const CompetencesSettings = () => {
       )}
 
       {active && (
-        <div className="row" data-vsco-comp-panel>
-          <nav className="col-12 col-md-3 mb-16" aria-label={tr("evaluations.competences.title", "Compétences")}>
-            <ul className="nav flex-column nav-pills" data-vsco-comp-nav>
+        <div data-vsco-comp-panel>
+          {/* Rubriques en onglets (comme les sous-onglets de « Établissement »), plus de menu vertical à gauche. */}
+          <nav aria-label={tr("evaluations.competences.title", "Compétences")}>
+            <ul className="nav nav-tabs flex-wrap mb-16" role="tablist" data-vsco-comp-nav>
               {sections.map((s) => (
-                <li className="nav-item" key={s.id}>
-                  <button type="button" className={`nav-link text-start${current === s.id ? " active" : ""}`} aria-current={current === s.id ? "page" : undefined} onClick={() => setWanted(s.id)} data-vsco-comp-section-link={s.id}>
+                <li className="nav-item" key={s.id} role="presentation">
+                  <button type="button" role="tab" aria-selected={current === s.id} className={`nav-link${current === s.id ? " active" : ""}`} aria-current={current === s.id ? "page" : undefined} onClick={() => setWanted(s.id)} data-vsco-comp-section-link={s.id}>
                     {tr(s.key, s.fallback)}
                   </button>
                 </li>
               ))}
             </ul>
           </nav>
-          <div className="col-12 col-md-9" data-vsco-comp-section={current}>
+          <div data-vsco-comp-section={current}>
             {levels.isError && (
               <p className="text-danger" role="alert">
                 {tr("viescolaire.get.fail", "Erreur lors de la récupération")}

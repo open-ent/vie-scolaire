@@ -473,14 +473,17 @@ export const CdtSettings = () => {
   const [current, setCurrent] = useState<CdtSection>("init");
 
   return (
-    <div className="d-flex gap-24 flex-wrap" data-vsco-cdt>
-      <nav aria-label={t("viescolaire.cdt.title", { defaultValue: "Cahier de texte" })} style={{ minWidth: 220 }}>
-        <ul className="nav flex-column" data-vsco-cdt-menu>
+    <div data-vsco-cdt>
+      {/* Sous-sections en onglets (comme les sous-onglets de « Établissement »), plus de menu vertical à gauche. */}
+      <nav aria-label={t("viescolaire.cdt.title", { defaultValue: "Cahier de texte" })}>
+        <ul className="nav nav-tabs flex-wrap mb-16" role="tablist" data-vsco-cdt-menu>
           {CDT_SECTIONS.map((s) => (
-            <li key={s.id} className="nav-item">
+            <li key={s.id} className="nav-item" role="presentation">
               <button
                 type="button"
-                className={`btn btn-link text-start ${current === s.id ? "fw-bold" : ""}`}
+                role="tab"
+                aria-selected={current === s.id}
+                className={`nav-link${current === s.id ? " active" : ""}`}
                 aria-current={current === s.id ? "page" : undefined}
                 onClick={() => setCurrent(s.id)}
                 data-vsco-cdt-section={s.id}
@@ -491,7 +494,7 @@ export const CdtSettings = () => {
           ))}
         </ul>
       </nav>
-      <div className="flex-grow-1" style={{ minWidth: 0 }}>
+      <div>
         <HintText id={`cdt.${current}`} />
         {current === "init" && <InitData />}
         {current === "homework" && <TypesSection kind="homework" />}
