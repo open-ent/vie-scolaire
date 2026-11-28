@@ -51,6 +51,18 @@ import static org.entcore.common.http.response.DefaultResponseHandler.arrayRespo
  */
 public class UserController extends ControllerHelper {
 
+    /**
+     * Modules dont l'activation par établissement est stockée dans une table {@code <module>.etablissements_actifs}.
+     * Le nom reçu dans l'adresse est collé dans la requête SQL : seuls ces noms sont acceptés.
+     */
+    static final java.util.Set<String> ACTIVATABLE_MODULES = java.util.Set.of("notes", "presences");
+
+    /** Vrai si le nom de module est connu (liste blanche) : protège la requête SQL qui l'utilise comme nom de schéma. */
+    static boolean isActivatableModule(final String module) {
+        return module != null && ACTIVATABLE_MODULES.contains(module);
+    }
+
+
     private UserService userService;
     protected static final Logger log = LoggerFactory.getLogger(UserController.class);
 
@@ -71,6 +83,10 @@ public class UserController extends ControllerHelper {
             if(user != null){
                 Handler<Either<String, JsonArray>> handler = arrayResponseHandler(request);
                 final String module = request.params().get("module");
+                if (!isActivatableModule(module)) {
+                    badRequest(request, "Module inconnu");
+                    return;
+                }
                 if (user.getFunctions() != null && user.getFunctions().containsKey(org.entcore.common.user.DefaultFunctions.SUPER_ADMIN)) {
                     // Un super-administrateur n'a aucun établissement rattaché à son compte : sans ce cas, la liste est toujours
                     // vide, la case « Activer le module » reste décochée et activer un établissement déjà actif échoue
@@ -104,6 +120,10 @@ public class UserController extends ControllerHelper {
                         if(user != null && body.containsKey("structureId")){
                             final String structureId = body.getString("structureId");
                             final String module = body.getString("module");
+                            if (!isActivatableModule(module)) {
+                                badRequest(request, "Module inconnu");
+                                return;
+                            }
                             Handler<Either<String, JsonArray>> handler = arrayResponseHandler(request);
                             userService.createActiveStructure(structureId,module, user, handler);
                         }else{
@@ -131,6 +151,10 @@ public class UserController extends ControllerHelper {
                 if (user != null) {
                     final String structureId = request.params().get("structureId");
                     final String module = request.params().get("module");
+                    if (!isActivatableModule(module)) {
+                        badRequest(request, "Module inconnu");
+                        return;
+                    }
                     Handler<Either<String, JsonArray>> handler =
                             org.entcore.common.http.response.DefaultResponseHandler.arrayResponseHandler(request);
 
