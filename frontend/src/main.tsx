@@ -19,6 +19,7 @@ import { Placeholder } from "./pages/Placeholder";
 import { SchoolYear } from "./pages/SchoolYear";
 import { Services } from "./pages/Services";
 import { TimeSlots } from "./pages/TimeSlots";
+import { StructureInit } from "./pages/StructureInit";
 import { Trombinoscope } from "./pages/Trombinoscope";
 import { installTabStyle } from "./lib/tabStyle";
 import { Providers } from "./providers";
@@ -48,6 +49,7 @@ const SCHOOL_LABEL: Record<SchoolTabId, [string, string]> = {
   services: ["evaluation.service.title", "Services"],
   regroupements: ["viescolaire.grouping.set", "Regroupements, niveaux"],
   trombinoscope: ["viescolaire.trombinoscope", "Trombinoscope"],
+  initialisation: ["viescolaire.init.tab", "Initialisation"],
 };
 
 /** Onglets : liens de navigation (l'adresse porte l'onglet, on peut donc partager ou recharger la page). */
@@ -86,7 +88,7 @@ const School = ({ tabs }: { tabs: SchoolTabId[] }) => {
       />
       <div data-vsco-panel={current}>
         <HintText id={`school.${current}`} />
-        {current === "annee" ? <SchoolYear /> : current === "creneaux" ? <TimeSlots /> : current === "periodes" ? <Periods /> : current === "exclusions" ? <Exclusions /> : current === "regroupements" ? <Groupings /> : current === "services" ? <Services /> : current === "trombinoscope" ? <Trombinoscope /> : <Placeholder id={current} />}
+        {current === "annee" ? <SchoolYear /> : current === "creneaux" ? <TimeSlots /> : current === "periodes" ? <Periods /> : current === "exclusions" ? <Exclusions /> : current === "regroupements" ? <Groupings /> : current === "services" ? <Services /> : current === "trombinoscope" ? <Trombinoscope /> : current === "initialisation" ? <StructureInit /> : <Placeholder id={current} />}
       </div>
     </div>
   );

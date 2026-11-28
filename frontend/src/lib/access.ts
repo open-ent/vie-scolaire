@@ -15,6 +15,7 @@ export const RIGHTS = {
   timeSlotsManage: "time.slot.manage",
   paramServices: "viescolaire.paramServices",
   paramTrombinoscope: "viescolaire.trombinoscope.manage",
+  initData: "viesco.setting.initalisation.data",
 } as const;
 
 /** Vrai si l'usager porte ce droit (par nom d'affichage ou par nom complet). */

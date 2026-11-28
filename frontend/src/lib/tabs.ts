@@ -9,8 +9,8 @@ export interface Services {
 }
 
 export type SectionId = "ecole" | "competences" | "presences" | "diary" | "edt";
-export const SCHOOL_TAB_IDS = ["annee", "periodes", "exclusions", "creneaux", "services", "regroupements", "trombinoscope"] as const;
-export type SchoolTabId = "annee" | "periodes" | "exclusions" | "creneaux" | "services" | "regroupements" | "trombinoscope";
+export const SCHOOL_TAB_IDS = ["annee", "periodes", "exclusions", "creneaux", "services", "regroupements", "trombinoscope", "initialisation"] as const;
+export type SchoolTabId = "annee" | "periodes" | "exclusions" | "creneaux" | "services" | "regroupements" | "trombinoscope" | "initialisation";
 
 export interface Context {
   actions?: Action[];
@@ -41,6 +41,8 @@ export const visibleSchoolTabs = (c: Context): SchoolTabId[] => {
   if (can(RIGHTS.paramServices)) out.push("services");
   out.push("regroupements");
   if (can(RIGHTS.paramTrombinoscope)) out.push("trombinoscope");
+  // Initialisation : administrateur de l'établissement (droit d'initialisation) ou super-administrateur.
+  if (can(RIGHTS.initData) || c.superAdmin) out.push("initialisation");
   return out;
 };
 

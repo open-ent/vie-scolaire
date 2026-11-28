@@ -41,6 +41,10 @@ export const HINTS: Record<string, Hint> = {
     text: "Le découpage de l'année de chaque classe : année entière, semestres ou trimestres. Il sert aux notes, aux bulletins et au suivi des absences. « Fin de saisie » est la date après laquelle les enseignants ne peuvent plus saisir de notes pour la période ; « Visibilité des bulletins » ouvre le bulletin aux familles et ferme la saisie.",
     example: "Trimestre 1 du 1er septembre au 30 novembre, saisie des notes jusqu'au 5 décembre, conseil de classe le 8 décembre.",
   },
+  "school.initialisation": {
+    text: "Crée d'un coup les bases de l'établissement : l'année scolaire, la trame horaire par défaut (lundi au vendredi, mercredi après-midi libre), les vacances de la zone choisie, la matière et le service par défaut. À faire une fois, en début de vie de l'établissement ; si une année existe déjà, elle est mise à jour. « Réinitialiser » remet l'établissement à « non initialisé » et supprime les cours et services créés avec la matière par défaut.",
+    example: "Du 1er septembre 2026 au 4 juillet 2027, zone B (Morlaix) : l'établissement passe à « Initialisé » en quelques secondes, avec ses vacances et ses plages horaires.",
+  },
   "school.exclusions": {
     text: "Les périodes où l'établissement est fermé (vacances, examens, ponts). Les cours de l'emploi du temps sont masqués sur ces dates et aucun appel n'est demandé.",
     example: "Vacances de la Toussaint, du 17 au 31 octobre.",
