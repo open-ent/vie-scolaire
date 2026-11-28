@@ -66,7 +66,7 @@ export const StructureInit = () => {
       <section data-vsco-init>
         <h2 className="h4 mb-16">{t("viescolaire.init.title", { defaultValue: "Initialisation de l'établissement" })}</h2>
         <p className="text-danger" role="alert">
-          {t("viescolaire.init.denied", { defaultValue: "Accès non autorisé : il faut être administrateur de la vie scolaire sur cet établissement." })}
+          {t("viescolaire.init.denied", { defaultValue: "Accès non autorisé : vous n'avez pas les droits nécessaires pour administrer le module Vie Scolaire sur cet établissement. Un compte avec le rôle administrateur Vie Scolaire pour cet établissement est requis." })}
         </p>
       </section>
     );

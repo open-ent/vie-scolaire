@@ -898,7 +898,7 @@ const PresencesContent = ({ notify }: { notify: Notify }) => {
   if (denied) {
     return (
       <p className="text-danger" role="alert" data-vsco-presences-denied>
-        {tr("presences.react.denied", "Votre compte n'a pas le droit de gérer les présences sur cet établissement : les réglages ne peuvent pas être affichés. Il faut un rôle donnant l'accès au paramétrage des présences sur cet établissement.")}
+        {tr("presences.react.denied", "Accès non autorisé : vous n'avez pas les droits nécessaires pour administrer le module Vie Scolaire sur cet établissement. Un compte avec le rôle administrateur Vie Scolaire pour cet établissement est requis.")}
       </p>
     );
   }
