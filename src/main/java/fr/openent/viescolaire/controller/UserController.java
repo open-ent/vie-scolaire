@@ -71,7 +71,14 @@ public class UserController extends ControllerHelper {
             if(user != null){
                 Handler<Either<String, JsonArray>> handler = arrayResponseHandler(request);
                 final String module = request.params().get("module");
-                userService.getActivesIDsStructures(user,module,handler);
+                if (user.getFunctions() != null && user.getFunctions().containsKey(org.entcore.common.user.DefaultFunctions.SUPER_ADMIN)) {
+                    // Un super-administrateur n'a aucun établissement rattaché à son compte : sans ce cas, la liste est toujours
+                    // vide, la case « Activer le module » reste décochée et activer un établissement déjà actif échoue
+                    // (clé en double). On lui renvoie donc tous les établissements actifs du module.
+                    userService.getActivesIDsStructures(module, handler);
+                } else {
+                    userService.getActivesIDsStructures(user,module,handler);
+                }
             }else{
                 unauthorized(request);
             }
