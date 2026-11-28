@@ -20,6 +20,11 @@ public class AccessStructureMyClass implements ResourcesProvider {
 
     @Override
     public void authorize(HttpServerRequest request, Binding binding, UserInfos user, Handler<Boolean> handler) {
+        // Le super-administrateur de la plateforme n'est rattaché à aucun établissement et n'a aucun rôle : il paramètre tous les établissements.
+        if (user != null && user.isADMC()) {
+            handler.handle(true);
+            return;
+        }
         String classeId = request.getParam(Field.IDCLASSE);
         this.service.getEtabClasses(classeId)
                 .onSuccess(etabInfos -> {

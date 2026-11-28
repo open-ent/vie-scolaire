@@ -24,6 +24,11 @@ public class GroupAndClassManage implements ResourcesProvider {
 
     @Override
     public void authorize(final HttpServerRequest resourceRequest, Binding binding, final UserInfos user, final Handler<Boolean> handler) {
+        // Le super-administrateur de la plateforme n'est rattaché à aucun établissement et n'a aucun rôle : il paramètre tous les établissements.
+        if (user != null && user.isADMC()) {
+            handler.handle(true);
+            return;
+        }
         RequestUtils.bodyToJson(resourceRequest, body -> {
             String studentDivisionId = body.getString(Field.STUDENT_DIVISION_ID);
             if (studentDivisionId == null) {

@@ -11,6 +11,11 @@ import java.util.*;
 public class SearchRight implements ResourcesProvider {
     @Override
     public void authorize(HttpServerRequest httpServerRequest, Binding binding, UserInfos user, Handler<Boolean> handler) {
+        // Le super-administrateur de la plateforme n'est rattaché à aucun établissement et n'a aucun rôle : il paramètre tous les établissements.
+        if (user != null && user.isADMC()) {
+            handler.handle(true);
+            return;
+        }
         String structureId = httpServerRequest.params().get("structureId");
         List<String> structures = user.getStructures();
         handler.handle(structures.contains(structureId)
