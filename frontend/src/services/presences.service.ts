@@ -12,7 +12,12 @@ export const moduleActivationService = {
 
 /** Initialisation des données par défaut du module Présences. */
 export const presencesInitService = {
-  status: async (structureId: string): Promise<boolean> => !!(await http().get<{ initialized?: boolean }>(`/presences/initialization/structures/${structureId}`))?.initialized,
+  status: async (structureId: string): Promise<boolean> => {
+    const r = await http().get<{ initialized?: boolean; status?: number }>(`/presences/initialization/structures/${structureId}`);
+    // Le client de la plateforme ne lève pas d'exception : sur une erreur HTTP il renvoie l'objet réponse {status, statusText}.
+    if (r && typeof r.status === "number" && r.status >= 400 && !("initialized" in r)) throw Object.assign(new Error(String(r.status)), { status: r.status });
+    return !!r?.initialized;
+  },
   init: (structureId: string, initType: InitType) => http().post<unknown>(`/presences/initialization/structures/${structureId}`, { init_type: initType }, JSON_HEADERS),
 };
 
