@@ -86,9 +86,8 @@ export const StructureInit = () => {
         <p className="mb-8">
           <strong>{t("viescolaire.init.state", { defaultValue: "État de l'établissement" })} : </strong>
           <span
-            className="badge"
-            // Couleurs explicites, texte blanc : le thème impose sinon sa propre couleur de texte au badge (vert foncé sur vert).
-            style={{ backgroundColor: initialized ? "#1a7a38" : "#495057", color: "#fff", fontSize: "0.9rem", padding: "6px 12px" }}
+            // Style entièrement explicite (sans la classe « badge » du thème, dont le texte est petit et fin) : texte blanc de 16 px en gras sur fond plein.
+            style={{ display: "inline-block", backgroundColor: initialized ? "#1a7a38" : "#495057", color: "#fff", fontSize: "16px", fontWeight: 700, lineHeight: 1.2, padding: "6px 16px", borderRadius: 6 }}
             data-vsco-init-state={initialized ? "done" : "todo"}
           >
             {status.isLoading ? "…" : initialized ? t("viescolaire.init.done", { defaultValue: "Initialisé" }) : t("viescolaire.init.todo", { defaultValue: "Non initialisé" })}
