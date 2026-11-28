@@ -63,6 +63,14 @@ export const SearchableSelect = ({ id, label, value, onChange, options, placehol
           setOpen(true);
           e.target.select();
         }}
+        // Le champ garde le focus après un choix : un clic doit rouvrir la liste (onFocus ne se redéclenche pas).
+        onClick={(e) => {
+          if (!open) {
+            setActive(Math.max(0, sorted.findIndex((o) => o.value === value)));
+            setOpen(true);
+            e.currentTarget.select();
+          }
+        }}
         onChange={(e) => {
           setText(e.target.value);
           setTyping(true);
