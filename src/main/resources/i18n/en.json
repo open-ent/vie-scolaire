@@ -763,5 +763,8 @@
   "viescolaire.viescolaire.saisir.appel": "Take a register",
   "viescolaire.viescolaire.title": "School life",
   "viescolaire.year.set": "School year settings",
-  "you.have": "You have "
+  "you.have": "You have ",
+  "viescolaire.no.structure.title": "No school linked to this account",
+  "viescolaire.no.structure.text": "This account is not linked to any school, so the legacy school life interface has nothing to display. School settings are managed from the administration (School life settings) or in the new interface.",
+  "viescolaire.no.structure.link": "Open the new school life interface"
 }

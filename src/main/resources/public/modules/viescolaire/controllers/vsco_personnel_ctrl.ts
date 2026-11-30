@@ -388,6 +388,13 @@ export let viescolaireController = ng.controller('ViescolaireController', [
                     console.log('Structure is undefined');
                     vieScolaire.structures.sync().then(() => {
                         $scope.structures = vieScolaire.structures;
+                        // Compte sans établissement rattaché (ex. super-administrateur) : aucune structure à charger,
+                        // on l'explique au lieu de planter sur `vieScolaire.structure.sync`.
+                        if (!vieScolaire.structure) {
+                            template.open('main', '../templates/viescolaire/vsco_aucun_etablissement');
+                            utils.safeApply($scope);
+                            return;
+                        }
                         vieScolaire.structure.sync().then(() => {
                             $scope.structure = vieScolaire.structure;
                             if ($scope.structure.cycles !== undefined && $scope.structure.cycles.length > 0) {

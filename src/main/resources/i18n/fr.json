@@ -763,5 +763,8 @@
   "viescolaire.viescolaire.saisir.appel": "Saisir un appel",
   "viescolaire.viescolaire.title": "Vie scolaire",
   "viescolaire.year.set": "Paramétrage année scolaire",
-  "you.have": "Vous avez "
+  "you.have": "Vous avez ",
+  "viescolaire.no.structure.title": "Aucun établissement rattaché à ce compte",
+  "viescolaire.no.structure.text": "Ce compte n'est rattaché à aucun établissement : l'ancienne interface de la vie scolaire n'a donc rien à afficher. Le paramétrage d'un établissement se fait depuis l'administration (Paramétrage vie scolaire) ou dans la nouvelle interface.",
+  "viescolaire.no.structure.link": "Ouvrir la nouvelle interface de la vie scolaire"
 }
