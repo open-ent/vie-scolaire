@@ -143,7 +143,7 @@ export const HINTS: Record<string, Hint> = {
     example: "Cours, Travaux dirigés, Évaluation, Sortie pédagogique.",
   },
   "cdt.inspection": {
-    text: "Indique, pour un inspecteur, les enseignants de l'établissement dont il peut consulter et viser le cahier de textes. Sans habilitation, l'inspecteur ne voit aucun cahier. Seuls le super-administrateur, l'administrateur local et la direction de l'établissement peuvent donner ou retirer une habilitation.",
+    text: "Indique, pour un inspecteur, les enseignants de l'établissement dont il peut consulter et viser le cahier de textes. Sans habilitation, l'inspecteur ne voit aucun cahier. Seuls le super-administrateur, l'administrateur local et la direction de l'établissement peuvent donner ou retirer une habilitation. Les inspecteurs proposés sont les comptes « Inspection (services académiques) » qui couvrent l'établissement : pour en ajouter un, utiliser « Ajouter une fonction » sur sa fiche utilisateur dans l'administration.",
     example: "Habiliter Claire LEFEVRE (IA-IPR de lettres) pour Amélie MARTIN, professeure de français.",
   },
   "cdt.audience": {

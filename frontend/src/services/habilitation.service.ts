@@ -9,9 +9,12 @@ const unwrap = <T>(res: T): T => {
 
 /** Habilitations d'inspection, gérées par le module cahier de textes (diary). */
 export const habilitationService = {
-  /** Personnels de l'établissement, parmi lesquels on choisit l'inspecteur (comme l'écran AngularJS). */
+  /**
+   * Inspecteurs de l'établissement : les comptes porteurs de la fonction « Inspection » (services académiques)
+   * dont le périmètre couvre l'établissement, et non l'ensemble de ses personnels.
+   */
   personnels: async (structureId: string) =>
-    unwrap(await http().get<Personnel[]>(`/viescolaire/user/list?profile=Personnel&structureId=${structureId}`)) ?? [],
+    unwrap(await http().get<Personnel[]>(`/diary/inspectors/${structureId}`)) ?? [],
   list: async (inspectorId: string, structureId: string) =>
     unwrap(await http().get<HabilitationRow[]>(`/diary/inspector-habilitations/${inspectorId}/${structureId}`)),
   /** Refusé (401) si l'usager n'est ni super-administrateur, ni ADML, ni membre de la direction de l'établissement. */

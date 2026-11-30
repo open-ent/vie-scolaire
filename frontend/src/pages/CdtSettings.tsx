@@ -322,7 +322,7 @@ const AudienceSettings = () => {
 };
 
 /**
- * Habilitations d'inspection : pour un inspecteur choisi parmi les personnels de l'établissement, les enseignants
+ * Habilitations d'inspection : pour un inspecteur (compte « Inspection » des services académiques couvrant l'établissement), les enseignants
  * dont il peut consulter et viser le cahier de textes. Ex. : habiliter Claire LEFEVRE pour Amélie MARTIN.
  * Le serveur n'accepte les modifications que du super-administrateur, de l'ADML ou de la direction (401 sinon).
  */
@@ -391,7 +391,7 @@ const InspectionHabilitations = () => {
       <Message notice={notice} />
       {(personnels.isError || teachers.isError) && (
         <p className="text-danger" role="alert" data-vsco-cdt-error>
-          {tr("cdt.inspection.load.error", "Impossible de charger les personnels ou les enseignants de l'établissement.")}
+          {tr("cdt.inspection.load.error", "Impossible de charger les inspecteurs ou les enseignants de l'établissement.")}
         </p>
       )}
       <div className="mb-16" style={{ maxWidth: 420 }}>
@@ -408,13 +408,18 @@ const InspectionHabilitations = () => {
           }}
           data-vsco-inspector-select
         >
-          <option value="">{tr("cdt.inspection.inspector.choose", "Choisir un personnel")}</option>
+          <option value="">{tr("cdt.inspection.inspector.choose", "Choisir un inspecteur")}</option>
           {sortPersonnels(personnels.data ?? []).map((p) => (
             <option key={p.id} value={p.id}>
               {personnelLabel(p)}
             </option>
           ))}
         </select>
+        <p className="form-text" data-vsco-inspector-help>
+          {personnels.isSuccess && (personnels.data ?? []).length === 0
+            ? tr("cdt.inspection.inspector.none", "Aucun compte d'inspection n'est rattaché à cet établissement. Pour en ajouter un : fiche du compte dans l'administration, « Ajouter une fonction », Inspection (services académiques), en choisissant cet établissement.")
+            : tr("cdt.inspection.inspector.help", "Compte du corps d'inspection (services académiques) qui consultera les cahiers de textes. Exemple : Claire LEFEVRE, IA-IPR de lettres.")}
+        </p>
       </div>
       {inspectorId && (
         <>
