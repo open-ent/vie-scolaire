@@ -76,7 +76,7 @@ export const CycleLinks = ({ structureId, notify, cycles }: Props) => {
         {[
           { id: undefined, label: tr("all", "Tous") },
           ...cycles.map((c) => ({ id: c.id_cycle as number | undefined, label: c.libelle })),
-          { id: null, label: tr("evaluation.link.notset", "Non itinialisés") },
+          { id: null, label: tr("evaluation.link.notset", "Non initialisés") },
         ].map((t) => (
           <li className="nav-item" role="presentation" key={String(t.id)}>
             <button type="button" role="tab" aria-selected={idCycle === t.id} className={`nav-link${idCycle === t.id ? " active" : ""}`} onClick={() => setIdCycle(t.id as number | null | undefined)} data-vsco-comp-link-cycle={String(t.id)}>

@@ -22,7 +22,7 @@ export type CdtSection = "init" | "homework" | "session" | "audience" | "inspect
 
 /** Entrées du menu latéral, dans l'ordre de l'Angular (`currParam` 0 à 3). */
 export const CDT_SECTIONS: { id: CdtSection; label: string; fallback: string }[] = [
-  { id: "init", label: "cdt.data.init", fallback: "Initilisation des données" },
+  { id: "init", label: "cdt.data.init", fallback: "Initialisation des données" },
   { id: "homework", label: "cdt.homework.type", fallback: "Types de travail à faire" },
   { id: "session", label: "cdt.session.type", fallback: "Types de séance" },
   { id: "audience", label: "cdt.audience.settings.title", fallback: "Cahier de textes par classe/groupe" },

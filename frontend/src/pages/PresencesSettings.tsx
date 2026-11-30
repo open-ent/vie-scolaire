@@ -179,8 +179,8 @@ const ReasonSection = ({ kind, notify }: { kind: ReasonKind; notify: Notify }) =
 
   const complianceKey = absence ? "presences.compliance.absence" : "presences.lateness.reason.compliance.form.input";
   const complianceFallback = absence
-    ? "Ce motif doit-il être pris en compte dans la comptatibilité des absences pour le bulletin de l'élève ?"
-    : "Ce motif doit-il être pris en compte dans la comptatibilité des retards pour le bulletin de l'élève ?";
+    ? "Ce motif doit-il être pris en compte dans la comptabilité des absences pour le bulletin de l'élève ?"
+    : "Ce motif doit-il être pris en compte dans la comptabilité des retards pour le bulletin de l'élève ?";
   const title = absence ? tr("presences.absence.reason.title", "Motifs d'absences") : tr("presences.lateness.reasons", "Motifs des retards");
   const p = `vsco-pres-${kind}`;
 
@@ -293,7 +293,7 @@ const ReasonSection = ({ kind, notify }: { kind: ReasonKind; notify: Notify }) =
                 </fieldset>
               )}
               <fieldset className="mb-12">
-                <legend className="form-label fw-bold fs-6">{tr("presences.compliance.absence", "Ce motif doit-il être pris en compte dans la comptatibilité des absences pour le bulletin de l'élève ?")}</legend>
+                <legend className="form-label fw-bold fs-6">{tr("presences.compliance.absence", "Ce motif doit-il être pris en compte dans la comptabilité des absences pour le bulletin de l'élève ?")}</legend>
                 <Oui id={`${p}-edit-comp`} name={`${p}-edit-comp`} value={edit.absenceCompliance} onChange={(v) => setEdit({ ...edit, absenceCompliance: v })} />
               </fieldset>
               <fieldset>
