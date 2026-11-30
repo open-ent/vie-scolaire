@@ -463,7 +463,7 @@ const StatisticsSection = ({ notify }: { notify: Notify }) => {
   };
   return (
     <SectionCard anchor="statistics" title={tr("presences.statistics.manage.title", "Comptage des événements")}>
-      <p>{tr("presences.statistics.manage.description", "Sélectionnez ici la façon de recencer les absences, retards et autres événements dans Présences. Ce comptage intervient dans Alertes, Statistiques, Publipostage, Bulletin")}</p>
+      <p>{tr("presences.statistics.manage.description", "Sélectionnez ici la façon de recenser les absences, retards et autres événements dans Présences. Ce comptage intervient dans Alertes, Statistiques, Publipostage, Bulletin")}</p>
       {query.isError ? (
         <p className="text-danger" role="alert" data-vsco-presences-error="statistics">
           {tr("presences.statistics.manage.event.inventory.method.load.error", "Comptage des événements: une erreur est survenue lors de la récupération du paramètrage")}
