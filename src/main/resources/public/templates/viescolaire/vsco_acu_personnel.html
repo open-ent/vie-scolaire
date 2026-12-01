@@ -20,7 +20,8 @@
         <div class="twelve cell ">
             <header class="header-viescolaire">
                 <h1><span><i18n>viescolaire.param</i18n></span></h1>
-                <label ng-if="structures.all.length > 1"  class="select right-magnet">
+                <!-- Sélecteur d'établissement sous le titre, aligné à gauche. -->
+                <label ng-if="structures.all.length > 1"  class="select left-magnet" style="width: 420px; max-width: 100%;">
                     <select ng-model="structure"
                             ng-options="structure.name for structure in structures.all track by structure.id"
                             ng-change="changeEtablissementAccueil(structure)">
