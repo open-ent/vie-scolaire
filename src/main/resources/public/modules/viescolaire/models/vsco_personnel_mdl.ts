@@ -56,7 +56,9 @@ export class VieScolaire extends Model {
                     let _names: string[] = model.me.structureNames || [];
                     if (_ids.length === 0) {
                         try {
-                            const { data } = await http().get('/directory/structure/admin/list');
+                            const data: any[] = await new Promise<any[]>((resolve, reject) => {
+                                http().getJson('/directory/structure/admin/list').done(resolve).error(reject);
+                            });
                             _ids = data.map((s) => s.id);
                             _names = data.map((s) => s.name + (s.UAI ? ' (' + s.UAI + ')' : ''));
                         } catch (e) {
