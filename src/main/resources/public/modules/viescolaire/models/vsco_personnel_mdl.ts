@@ -15,7 +15,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
-import { model, Model, Collection, idiom as lang } from 'entcore';
+import { model, Model, Collection, idiom as lang, http } from 'entcore';
 import {getActiveStructures} from "../../utils/functions/activeStructures";
 import {Structure} from './personnel/Structure';
 
@@ -49,10 +49,24 @@ export class VieScolaire extends Model {
                     if (window.services.competences) {
                         structuresEvaluations = await getActiveStructures('notes');
                     }
-                    for (let i = 0; i < model.me.structures.length; i++) {
+                    // Établissements proposés : ceux du compte ; un super-administrateur n'en a aucun de rattaché, on lui
+                    // propose donc tous ceux de la plateforme (comme la nouvelle interface). Ex. : tom.mate choisit
+                    // « Collège Mendès France (0290123A) » dans la liste.
+                    let _ids: string[] = model.me.structures || [];
+                    let _names: string[] = model.me.structureNames || [];
+                    if (_ids.length === 0) {
+                        try {
+                            const { data } = await http().get('/directory/structure/admin/list');
+                            _ids = data.map((s) => s.id);
+                            _names = data.map((s) => s.name + (s.UAI ? ' (' + s.UAI + ')' : ''));
+                        } catch (e) {
+                            // compte sans droit de lister les établissements : liste vide, l'écran l'explique
+                        }
+                    }
+                    for (let i = 0; i < _ids.length; i++) {
                         let _structure = new Structure({
-                            id: model.me.structures[i],
-                            name: model.me.structureNames[i]
+                            id: _ids[i],
+                            name: _names[i]
                         });
 
                         if (_.findWhere(structuresEvaluations, {id : _structure.id})) {
