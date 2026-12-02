@@ -45,21 +45,24 @@ const SECTION_LABEL: Record<SectionId, [string, string]> = {
 };
 
 const SCHOOL_LABEL: Record<SchoolTabId, [string, string]> = {
-  annee: ["viescolaire.year.set", "Année scolaire"],
-  periodes: ["viescolaire.periode.set", "Périodes"],
-  exclusions: ["viescolaire.exclusion.set", "Périodes d'exclusion"],
-  creneaux: ["viescolaire.time.slots", "Plages horaires"],
-  services: ["evaluation.service.title", "Services"],
-  regroupements: ["viescolaire.grouping.set", "Regroupements, niveaux"],
-  trombinoscope: ["viescolaire.trombinoscope", "Trombinoscope"],
-  initialisation: ["viescolaire.init.tab", "Initialisation"],
+  annee: ["viescolaire.tab.annee", "Année scolaire"],
+  periodes: ["viescolaire.tab.periodes", "Périodes"],
+  exclusions: ["viescolaire.tab.exclusions", "Périodes d'exclusion"],
+  creneaux: ["viescolaire.tab.creneaux", "Plages horaires"],
+  services: ["viescolaire.tab.services", "Services"],
+  regroupements: ["viescolaire.tab.regroupements", "Regroupements, niveaux"],
+  trombinoscope: ["viescolaire.tab.trombinoscope", "Trombinoscope"],
+  initialisation: ["viescolaire.tab.initialisation", "Initialisation"],
 };
 
-/** Onglets : liens de navigation (l'adresse porte l'onglet, on peut donc partager ou recharger la page). */
-const Tabs = ({ items, base, label, attr }: { items: Array<{ id: string; text: string }>; base: string; label: string; attr: string }) => {
+/**
+ * Onglets : liens de navigation (l'adresse porte l'onglet, on peut donc partager ou recharger la page).
+ * `sub` : second niveau (pilules compactes), distinct des onglets de rubrique.
+ */
+const Tabs = ({ items, base, label, attr, sub }: { items: Array<{ id: string; text: string }>; base: string; label: string; attr: string; sub?: boolean }) => {
   const { pathname } = useLocation();
   return (
-    <ul className="nav nav-tabs vsco-tabs mb-16" role="tablist" aria-label={label}>
+    <ul className={`nav nav-tabs vsco-tabs${sub ? " vsco-subtabs" : ""} mb-16`} role="tablist" aria-label={label}>
       {items.map((x) => {
         const active = pathname === `${base}${x.id}` || pathname.startsWith(`${base}${x.id}/`);
         return (
@@ -88,6 +91,7 @@ const School = ({ tabs }: { tabs: SchoolTabId[] }) => {
         base="/ecole/"
         label={t("viescolaire.utils.school", { defaultValue: "Établissement" })}
         attr="data-vsco-school-tab"
+        sub
       />
       <div data-vsco-panel={current}>
         <HintText id={`school.${current}`} />
@@ -128,10 +132,14 @@ const App = () => {
     return (me.data?.structureIds ?? []).map((id, i) => ({ id, name: me.data?.structureNames[i] ?? id }));
   }, [me.data, allStructures.data]);
   const pickOne = !me.data?.superAdmin; // un super-administrateur choisit lui-même (la première de 500 serait arbitraire)
-  const [structureId, setStructureId] = useState<string>("");
+  // `?structure=<id>` (lien depuis une autre application, ex. le planificateur) présélectionne l'établissement.
+  const [structureId, setStructureId] = useState<string>(() => new URLSearchParams(window.location.search).get("structure") ?? "");
   useEffect(() => {
-    if (pickOne && !structureId && structures[0]) setStructureId(structures[0].id);
-  }, [structures, structureId, pickOne]);
+    if (!structures.length) return;
+    const known = structures.some((s) => s.id === structureId);
+    if (structureId && !known && !(me.data?.superAdmin && allStructures.isLoading)) setStructureId(pickOne ? structures[0].id : "");
+    else if (pickOne && !structureId) setStructureId(structures[0].id);
+  }, [structures, structureId, pickOne, me.data?.superAdmin, allStructures.isLoading]);
   const structure = structures.find((s) => s.id === structureId) ?? (pickOne ? structures[0] : undefined);
 
   return (

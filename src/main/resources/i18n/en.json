@@ -766,5 +766,13 @@
   "you.have": "You have ",
   "viescolaire.no.structure.title": "No school linked to this account",
   "viescolaire.no.structure.text": "This account is not linked to any school, so the legacy school life interface has nothing to display. School settings are managed from the administration (School life settings) or in the new interface.",
-  "viescolaire.no.structure.link": "Open the new school life interface"
+  "viescolaire.no.structure.link": "Open the new school life interface",
+  "viescolaire.tab.annee": "School year",
+  "viescolaire.tab.periodes": "Terms",
+  "viescolaire.tab.exclusions": "Exclusion periods",
+  "viescolaire.tab.creneaux": "Time slots",
+  "viescolaire.tab.services": "Services",
+  "viescolaire.tab.regroupements": "Groupings, levels",
+  "viescolaire.tab.trombinoscope": "Photo directory",
+  "viescolaire.tab.initialisation": "Initialisation"
 }

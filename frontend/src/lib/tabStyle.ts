@@ -13,6 +13,8 @@ export const installTabStyle = (): void => {
     const style = document.createElement("style");
     style.id = STYLE_ID;
     style.textContent = `
+.vsco-tabs { row-gap: 4px; }
+.vsco-tabs .nav-link { white-space: nowrap; }
 .vsco-tabs .nav-link.active,
 .vsco-tabs .nav-link[aria-selected="true"] {
   background-color: var(--vsco-tab-active, ${FALLBACK});
@@ -21,6 +23,25 @@ export const installTabStyle = (): void => {
   font-weight: 600;
 }
 .vsco-tabs .nav-link:not(.active):not([aria-selected="true"]):hover { background-color: rgba(0, 0, 0, 0.06); }
+/* second niveau : pilules compactes dans un bandeau gris, sur une ligne tant que la largeur le permet */
+.vsco-subtabs {
+  display: inline-flex; flex-wrap: wrap; gap: 4px; max-width: 100%;
+  padding: 4px; border: 0; border-radius: 10px; background: #f1f3f5;
+}
+.vsco-subtabs .nav-item { margin: 0; }
+.vsco-subtabs .nav-link {
+  margin: 0; border: 0; border-radius: 8px; padding: 6px 14px; line-height: 1.4;
+  color: #3d4852; background: transparent; font-size: 15px;
+}
+.vsco-subtabs .nav-link.active,
+.vsco-subtabs .nav-link[aria-selected="true"] { box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+.vsco-subtabs .nav-link:not(.active):not([aria-selected="true"]):hover { background-color: #fff; }
+/* encarts d'explication : discrets, ils accompagnent le réglage sans le concurrencer */
+.vsco-hint.alert {
+  border: 0; border-left: 3px solid var(--vsco-tab-active, ${FALLBACK}); border-radius: 6px;
+  background: #f7f9fb; color: #3d4852; font-size: 15px; line-height: 1.5;
+}
+.vsco-hint.alert::before { display: none; }
 `;
     document.head.appendChild(style);
   }

@@ -917,7 +917,7 @@ const PresencesContent = ({ notify }: { notify: Notify }) => {
       )}
 
       <nav aria-label={tr("presences.title", "Présences")}>
-        <ul className="nav nav-tabs vsco-tabs flex-wrap mb-16" role="tablist" data-vsco-presences-nav>
+        <ul className="nav nav-tabs vsco-tabs vsco-subtabs mb-16" role="tablist" data-vsco-presences-nav>
           {NAV.map(([anchor, k, d]) => (
             <li className="nav-item" key={anchor} role="presentation">
               <button type="button" role="tab" aria-selected={current === anchor} className={`nav-link${current === anchor ? " active" : ""}`} onClick={() => setCurrent(anchor)} data-vsco-presences-nav-item={anchor}>

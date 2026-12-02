@@ -12,7 +12,7 @@ export const HintText = ({ id }: { id: string }) => {
   // les étapes et le lien ne sont proposés qu'à qui a le droit d'agir ; les autres lisent à qui s'adresser
   const allowed = !hint.needs || hasWorkflow(me.data?.actions, hint.needs);
   return (
-    <div className="alert alert-info py-8 px-12 mb-16" role="note" data-vsco-hint={id}>
+    <div className="alert alert-info vsco-hint py-8 px-12 mb-16" role="note" data-vsco-hint={id}>
       <div className="w-100">
         <div>{t(`viescolaire.hint.${id}`, { defaultValue: hint.text })}</div>
         {!allowed && hint.otherwise && (

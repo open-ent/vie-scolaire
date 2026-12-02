@@ -589,7 +589,7 @@
   "viescolaire.periode.edit": "Modifier les périodes",
   "viescolaire.periode.encours": "Période en cours",
   "viescolaire.periode.notset": "Non initialisées",
-  "viescolaire.periode.set": "Paramétrage des periodes",
+  "viescolaire.periode.set": "Paramétrage des périodes",
   "viescolaire.periodes.contigues": "Les périodes doivent être contigues.",
   "viescolaire.periodes.error.errorDateConseilBeforeFnS": "La date du conseil de classe ne peut être antérieure à la date de fin de saisie",
   "viescolaire.presences.manage": "Paramétrages Présences",
@@ -766,5 +766,13 @@
   "you.have": "Vous avez ",
   "viescolaire.no.structure.title": "Aucun établissement rattaché à ce compte",
   "viescolaire.no.structure.text": "Ce compte n'est rattaché à aucun établissement : l'ancienne interface de la vie scolaire n'a donc rien à afficher. Le paramétrage d'un établissement se fait depuis l'administration (Paramétrage vie scolaire) ou dans la nouvelle interface.",
-  "viescolaire.no.structure.link": "Ouvrir la nouvelle interface de la vie scolaire"
+  "viescolaire.no.structure.link": "Ouvrir la nouvelle interface de la vie scolaire",
+  "viescolaire.tab.annee": "Année scolaire",
+  "viescolaire.tab.periodes": "Périodes",
+  "viescolaire.tab.exclusions": "Périodes d'exclusion",
+  "viescolaire.tab.creneaux": "Plages horaires",
+  "viescolaire.tab.services": "Services",
+  "viescolaire.tab.regroupements": "Regroupements, niveaux",
+  "viescolaire.tab.trombinoscope": "Trombinoscope",
+  "viescolaire.tab.initialisation": "Initialisation"
 }
