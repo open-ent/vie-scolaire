@@ -143,6 +143,7 @@
   "evaluation.service.columns.evaluable": "Évaluable",
   "evaluation.service.columns.matiere": "Matière",
   "evaluation.service.columns.modalite": "Modalité",
+  "evaluation.service.modalite.hint": "La modalité précise la nature de l'enseignement. Une matière en « F – Option facultative » garde sa propre moyenne mais n'entre pas dans la moyenne générale de l'élève, de la classe, ni dans son minimum et son maximum. Exemple : 18/20 en latin (facultatif) et 10/20 en mathématiques (obligatoire) donnent une moyenne générale de 10/20.",
   "evaluation.service.columns.remplacement": "Remplacement",
   "evaluation.service.columns.teacher": "Enseignant",
   "evaluation.service.error.create": "Erreur lors de la creation du service.",

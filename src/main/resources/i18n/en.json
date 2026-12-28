@@ -143,6 +143,7 @@
   "evaluation.service.columns.evaluable": "Assessable",
   "evaluation.service.columns.matiere": "Subject",
   "evaluation.service.columns.modalite": "Mode",
+  "evaluation.service.modalite.hint": "The mode states the nature of the course. A subject set to \"F – Optional\" keeps its own average but is left out of the overall average of the student, of the class, and of its minimum and maximum. Example: 18/20 in Latin (optional) and 10/20 in mathematics (compulsory) give an overall average of 10/20.",
   "evaluation.service.columns.remplacement": "Replacement",
   "evaluation.service.columns.teacher": "Teacher",
   "evaluation.service.error.create": "Error while creating the service.",
