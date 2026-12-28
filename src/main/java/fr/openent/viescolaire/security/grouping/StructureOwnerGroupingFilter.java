@@ -16,7 +16,7 @@ public class StructureOwnerGroupingFilter implements ResourcesProvider {
             handler.handle(true);
             return;
         }
-        handler.handle(WorkflowActionUtils.hasRight(user, WorkflowActionUtils.ADMIN_RIGHT)
+        handler.handle(WorkflowActionUtils.hasAdminRight(user)
                 && user.getStructures().contains(resourceRequest.getParam(Field.ID)));
     }
 }

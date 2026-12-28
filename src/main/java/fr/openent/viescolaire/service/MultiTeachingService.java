@@ -31,6 +31,12 @@ public interface MultiTeachingService {
      * @param multiTeachingIds  multi teaching identifier list
      * @param handler           Function handler returning data
      */
+    /**
+     * Vrai si toutes les lignes désignées appartiennent à l'établissement. Exemple : ids [12, 13] dont 13 est
+     * dans un autre établissement donne faux ; une liste vide donne vrai.
+     */
+    void idsBelongToStructure(JsonArray multiTeachingIds, String structureId, Handler<Either<String, Boolean>> handler);
+
     void deleteMultiTeaching(JsonArray multiTeachingIds, boolean hasCompetences,
                              Handler<Either<String, JsonObject>> handler);
 

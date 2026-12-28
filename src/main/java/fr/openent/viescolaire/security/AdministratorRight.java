@@ -17,12 +17,12 @@ public class AdministratorRight implements ResourcesProvider {
         // Un super-admin (ADMC) n'est pas nécessairement rattaché à la structure ciblée
         // (user.getStructures() ne le liste pas forcément) — même contournement que
         // modules/statistics/.../StatsResourceProvider.java, pattern standard entcore.
-        if (user.getFunctions().containsKey(SUPER_ADMIN)) {
+        if (user.isADMC() || (user.getFunctions() != null && user.getFunctions().containsKey(SUPER_ADMIN))) {
             handler.handle(true);
             return;
         }
         String structureId = WorkflowActionUtils.getParamStructure(resourceRequest);
-        boolean allowViesco = WorkflowActionUtils.hasRight(user, WorkflowActions.ADMIN_RIGHT.toString());
-        handler.handle( structureId != null && user.getStructures().contains(structureId) && allowViesco);
+        boolean allowViesco = WorkflowActionUtils.hasAdminRight(user);
+        handler.handle( structureId != null && WorkflowActionUtils.isInMyStructures(user, structureId) && allowViesco);
     }
 }

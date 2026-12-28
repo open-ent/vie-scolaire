@@ -12,7 +12,7 @@ public class StructureAdminPersonnalTeacher implements ResourcesProvider {
         String structureId = WorkflowActionUtils.getParamStructure(request);
         // Le super-admin plateforme n'est pas forcément rattaché à l'établissement consulté ;
         // sans ce contournement, l'administration Vie Scolaire lui est inaccessible.
-        handler.handle(user.isADMC() || (structureId != null && user.getStructures().contains(structureId) && (WorkflowActionUtils.hasRight(user, WorkflowActionUtils.ADMIN_RIGHT) ||
+        handler.handle(user.isADMC() || (structureId != null && user.getStructures().contains(structureId) && (WorkflowActionUtils.hasAdminRight(user) ||
                 "Personnel".equals(user.getType()) || "Teacher".equals(user.getType()))));
     }
 }

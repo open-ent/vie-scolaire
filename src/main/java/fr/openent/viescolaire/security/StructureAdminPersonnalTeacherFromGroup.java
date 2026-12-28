@@ -34,7 +34,7 @@ public class StructureAdminPersonnalTeacherFromGroup implements ResourcesProvide
                     }
                     String structureId = structure.getString(Field.STRUCTUREID, "");
                     handler.handle(structureId != null && user.getStructures().contains(structureId)
-                                    && (WorkflowActionUtils.hasRight(user, WorkflowActionUtils.ADMIN_RIGHT) ||
+                                    && (WorkflowActionUtils.hasAdminRight(user) ||
                         Field.PERSONNEL.equals(user.getType()) || Field.TEACHER.equals(user.getType())));
                 })
                 .onFailure(err -> {

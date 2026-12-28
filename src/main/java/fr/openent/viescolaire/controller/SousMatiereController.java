@@ -17,6 +17,7 @@
 
 package fr.openent.viescolaire.controller;
 
+import fr.openent.viescolaire.security.WorkflowActionUtils;
 import fr.openent.Viescolaire;
 import fr.openent.viescolaire.service.SousMatiereService;
 import fr.openent.viescolaire.service.impl.DefaultSousMatiereService;
@@ -82,11 +83,17 @@ public class SousMatiereController extends ControllerHelper {
         UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
             @Override
             public void handle(UserInfos user) {
-                if(user != null){
+                if(user != null && !WorkflowActionUtils.isStudentOrRelative(user)){
                     RequestUtils.bodyToJson(request, new Handler<JsonObject>() {
                         @Override
                         public void handle(JsonObject event) {
                             Handler<Either<String, JsonObject>> handler = defaultResponseHandler(request);
+                            // Exemple : un enseignant de A envoyant {"id_structure":"B"} est refusé.
+                            if (event.containsKey("id_structure") && !user.isADMC()
+                                    && !WorkflowActionUtils.isInMyStructures(user, event.getString("id_structure"))) {
+                                unauthorized(request);
+                                return;
+                            }
                             if(event.containsKey("libelle") && event.containsKey("id_structure")){
                                 sousMatiereService.create(handler, event);
                             } else {
@@ -108,7 +115,7 @@ public class SousMatiereController extends ControllerHelper {
         UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
             @Override
             public void handle(UserInfos user) {
-                if(user != null){
+                if(user != null && !WorkflowActionUtils.isStudentOrRelative(user)){
                     RequestUtils.bodyToJson(request, new Handler<JsonObject>() {
                         @Override
                         public void handle(JsonObject event) {

@@ -45,7 +45,7 @@ public class GroupAndClassManage implements ResourcesProvider {
                         }
                     }).onSuccess(event -> handler.handle(!event.isEmpty() //if checkGroupingsRights is false also event is empty
                             && user.getStructures().contains(event.getJsonObject(0).getString(Field.IDSTRUCTURE))
-                            && WorkflowActionUtils.hasRight(user, WorkflowActionUtils.ADMIN_RIGHT)))
+                            && WorkflowActionUtils.hasAdminRight(user)))
                     .onFailure(error -> {
                         String message = String.format("[Viescolaire@%s::authorize] Error while execute ResourcesProvider : %s",
                                 GroupAndClassManage.class, error.getMessage());

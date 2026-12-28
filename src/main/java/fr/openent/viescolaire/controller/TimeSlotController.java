@@ -24,6 +24,7 @@ import org.entcore.common.controller.ControllerHelper;
 import org.entcore.common.http.filter.ResourceFilter;
 import org.entcore.common.http.filter.Trace;
 import org.entcore.common.http.response.DefaultResponseHandler;
+import org.entcore.common.user.UserUtils;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -108,10 +109,22 @@ public class TimeSlotController extends ControllerHelper {
     @SecuredAction(value = WorkflowActionUtils.TIME_SLOTS_MANAGE, type = ActionType.WORKFLOW)
     @ApiDoc("Save a profile slot")
     public void saveTimeProfil(final HttpServerRequest request) {
-        RequestUtils.bodyToJson(request,
-                timeSlot -> {
-                    timeSlotService.saveTimeProfil(timeSlot, arrayResponseHandler(request));
-                });
+        UserUtils.getUserInfos(eb, request, user -> {
+            if (user == null) {
+                unauthorized(request);
+                return;
+            }
+            RequestUtils.bodyToJson(request,
+                    timeSlot -> {
+                        // Le droit time.slot.manage ne dit rien de l'établissement : le corps doit viser le sien
+                        // (exemple : gestionnaire de A envoyant {"id_structure":"B"} est refusé).
+                        if (!user.isADMC() && !WorkflowActionUtils.isInMyStructures(user, timeSlot.getString("id_structure"))) {
+                            unauthorized(request);
+                            return;
+                        }
+                        timeSlotService.saveTimeProfil(timeSlot, arrayResponseHandler(request));
+                    });
+        });
     }
 
     @Get("/structures/:structureId/time-slot")
@@ -160,6 +173,12 @@ public class TimeSlotController extends ControllerHelper {
             }
             String time = timeSlotBody.getString(Field.TIME);
             String structureId = timeSlotBody.getString(Field.STRUCTUREID);
+            // Le filtre a autorisé l'établissement de l'URL ; le corps et la requête SQL doivent viser le même
+            // (exemple : ?structureId=A autorisé avec corps {"structureId":"B"} est refusé).
+            if (structureId == null || !WorkflowActionUtils.allStructureParamsEqual(request, structureId)) {
+                unauthorized(request);
+                return;
+            }
             timeSlotService.updateEndOfHalfDay(timeSlotId, time, structureId, DefaultResponseHandler.defaultResponseHandler(request));
         });
     }

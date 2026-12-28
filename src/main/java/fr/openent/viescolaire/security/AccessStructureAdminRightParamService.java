@@ -14,7 +14,7 @@ public class AccessStructureAdminRightParamService implements ResourcesProvider 
             handler.handle(true);
             return;
         }
-        boolean hasAdminRight = WorkflowActionUtils.hasRight(user, WorkflowActionUtils.ADMIN_RIGHT);
+        boolean hasAdminRight = WorkflowActionUtils.hasAdminRight(user);
         boolean hasParamServiceRight = WorkflowActionUtils.hasRight(user, WorkflowActionUtils.PARAM_SERVICES_RIGHT);
         String structureId = WorkflowActionUtils.getParamStructure(request);
         handler.handle(structureId != null && hasAdminRight && hasParamServiceRight && user.getStructures().contains(structureId));

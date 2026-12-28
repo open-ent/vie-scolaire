@@ -208,8 +208,8 @@ public class DefaultTimeSlotService implements TimeSlotService {
     public void updateEndOfHalfDay(String id, String time, String structureId, Handler<Either<String, JsonObject>> handler) {
         if (time != null && !time.isEmpty()) {
             String query = "UPDATE " + Viescolaire.VSCO_SCHEMA + "." + Viescolaire.VSCO_TIME_SLOTS +
-                    " SET end_of_half_day = ? WHERE id = ? returning id";
-            JsonArray params = new JsonArray().add(time).add(id);
+                    " SET end_of_half_day = ? WHERE id = ? AND id_structure = ? returning id";
+            JsonArray params = new JsonArray().add(time).add(id).add(structureId);
             Sql.getInstance().prepared(query, params, SqlResult.validUniqueResultHandler(handler));
         }
     }

@@ -30,7 +30,7 @@ public class GroupingRights implements ResourcesProvider {
         resourceRequest.pause();
         String id = resourceRequest.getParam(Field.ID);
         checkGroupingsRights(user, id)
-                .onSuccess(res -> handler.handle(res && WorkflowActionUtils.hasRight(user, WorkflowActionUtils.ADMIN_RIGHT)))
+                .onSuccess(res -> handler.handle(res && WorkflowActionUtils.hasAdminRight(user)))
                 .onFailure(err -> handler.handle(false))
                 .onComplete(event -> resourceRequest.resume());
     }
