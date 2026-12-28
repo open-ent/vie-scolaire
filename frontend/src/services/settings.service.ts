@@ -1,4 +1,5 @@
 import { SchoolYear } from "../lib/schoolYear";
+import { withStatus } from "../lib/httpError";
 import { http, JSON_HEADERS } from "./http";
 
 export const settingsService = {
@@ -24,7 +25,14 @@ export const periodService = {
   types: (structureId?: string) => http().get<import("../lib/periods").PeriodType[]>(`/viescolaire/periodes/types${structureId ? `?idEtablissement=${structureId}` : ""}`),
   createSpecific: (structureId: string, body: object) => http().post<unknown>(`/viescolaire/periodes/specifiques?idEtablissement=${structureId}`, body, JSON_HEADERS),
   updateSpecific: (structureId: string, typeId: number, body: object) => http().put<unknown>(`/viescolaire/periodes/specifiques/${typeId}?idEtablissement=${structureId}`, body, JSON_HEADERS),
-  removeSpecific: (structureId: string, typeId: number) => http().delete<unknown>(`/viescolaire/periodes/specifiques/${typeId}?idEtablissement=${structureId}`),
+  // le client lève le corps de la réponse : on relit le code (409 = notes rattachées) sur la dernière réponse
+  removeSpecific: async (structureId: string, typeId: number) => {
+    try {
+      return await http().delete<unknown>(`/viescolaire/periodes/specifiques/${typeId}?idEtablissement=${structureId}`);
+    } catch (e) {
+      throw withStatus(e, http().latestResponse?.status);
+    }
+  },
   save: (body: object) => http().put<unknown>("/viescolaire/periodes", body, JSON_HEADERS),
   publish: (periodId: number, publication: boolean) => http().put<unknown>(`/viescolaire/periode/${periodId}?publication=${publication}`),
 };
