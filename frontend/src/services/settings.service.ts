@@ -21,7 +21,10 @@ export const timeSlotService = {
 
 export const periodService = {
   list: (structureId: string) => http().get<import("../lib/periods").Periode[]>(`/viescolaire/periodes?idEtablissement=${structureId}`),
-  types: () => http().get<import("../lib/periods").PeriodType[]>("/viescolaire/periodes/types"),
+  types: (structureId?: string) => http().get<import("../lib/periods").PeriodType[]>(`/viescolaire/periodes/types${structureId ? `?idEtablissement=${structureId}` : ""}`),
+  createSpecific: (structureId: string, body: object) => http().post<unknown>(`/viescolaire/periodes/specifiques?idEtablissement=${structureId}`, body, JSON_HEADERS),
+  updateSpecific: (structureId: string, typeId: number, body: object) => http().put<unknown>(`/viescolaire/periodes/specifiques/${typeId}?idEtablissement=${structureId}`, body, JSON_HEADERS),
+  removeSpecific: (structureId: string, typeId: number) => http().delete<unknown>(`/viescolaire/periodes/specifiques/${typeId}?idEtablissement=${structureId}`),
   save: (body: object) => http().put<unknown>("/viescolaire/periodes", body, JSON_HEADERS),
   publish: (periodId: number, publication: boolean) => http().put<unknown>(`/viescolaire/periode/${periodId}?publication=${publication}`),
 };
@@ -70,6 +73,9 @@ export const teachingService = {
   subTopics: (structureId: string) => http().get<import("../lib/services").SubTopic[]>(`/viescolaire/types/sousmatieres?idStructure=${structureId}`),
   create: (body: object) => http().post<unknown>("/viescolaire/service", body, JSON_HEADERS),
   remove: (path: string) => http().delete<unknown>(path),
+  periodCoefficients: async (structureId: string, periodId: number) =>
+    (await http().get<import("../lib/services").PeriodCoefficient[]>(`/viescolaire/services/coefficients-periodes?idEtablissement=${structureId}&idPeriode=${periodId}`)) ?? [],
+  setPeriodCoefficient: (structureId: string, body: object) => http().put<unknown>(`/viescolaire/service/coefficient-periode?idEtablissement=${structureId}`, body, JSON_HEADERS),
 };
 
 export const multiTeachingService = {

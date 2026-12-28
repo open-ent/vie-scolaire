@@ -163,6 +163,45 @@ public class DefaultServicesService extends SqlCrudService implements ServicesSe
         Sql.getInstance().prepared(sqlQuery, sqlValues, validResultHandler(handler));
     }
 
+    @Override
+    public void getServicesSQL(String idEtablissement, JsonObject oService, Long idPeriode, Handler<Either<String, JsonArray>> handler) {
+        if (idPeriode == null) {
+            getServicesSQL(idEtablissement, oService, handler);
+            return;
+        }
+        getServicesSQL(idEtablissement, oService, services -> {
+            if (services.isLeft()) {
+                handler.handle(services);
+                return;
+            }
+            getPeriodCoefficients(idEtablissement, idPeriode, overrides -> {
+                if (overrides.isLeft()) {
+                    handler.handle(new Either.Left<>(overrides.left().getValue()));
+                } else {
+                    handler.handle(new Either.Right<>(ServiceCoefficientHelper.applyOverrides(services.right().getValue(), overrides.right().getValue())));
+                }
+            });
+        });
+    }
+
+    @Override
+    public void getPeriodCoefficients(String idEtablissement, Long idPeriode, Handler<Either<String, JsonArray>> handler) {
+        JsonObject q = ServiceCoefficientHelper.listQuery(idEtablissement, idPeriode);
+        Sql.getInstance().prepared(q.getString("statement"), q.getJsonArray("values"), validResultHandler(handler));
+    }
+
+    @Override
+    public void setPeriodCoefficient(String idEtablissement, JsonObject body, Handler<Either<String, JsonArray>> handler) {
+        if (!ServiceCoefficientHelper.isValid(body)) {
+            handler.handle(new Either.Left<>("setPeriodCoefficient : invalid body"));
+            return;
+        }
+        JsonObject statement = body.getValue("coefficient") == null
+                ? ServiceCoefficientHelper.deleteStatement(idEtablissement, body)
+                : ServiceCoefficientHelper.upsertStatement(idEtablissement, body);
+        Sql.getInstance().transaction(new JsonArray().add(statement), validResultHandler(handler));
+    }
+
     public void getClassesFromStructureForServices(String structureId, Handler<Either<String, JsonArray>> result) {
         String query = "MATCH (s:Structure{id:$structureId})<-[:SUBJECT]-(sub:Subject)<-[r:TEACHES]-(u:User) " +
                 "RETURN u.id as idEnseignant, s.id as idEtablissement, sub.id as id, sub.code as externalId, sub.label as name, r.classes + r.groups as libelleClasses";

@@ -156,3 +156,66 @@ export const createPayload = (structureId: string, teacherId: string, matiereId:
 /** Chemin de suppression d'un service manuel. */
 export const deletePath = (s: Pick<RawService, "id_matiere" | "id_groupe" | "id_groups" | "id_enseignant">): string =>
   `/viescolaire/service?id_matiere=${s.id_matiere}&id_groups=${(s.id_groups && s.id_groups.length > 0 ? s.id_groups : [s.id_groupe]).join(",")}&id_enseignant=${s.id_enseignant}`;
+
+/** Coefficient d'un service propre à une période (`GET /viescolaire/services/coefficients-periodes`). */
+export interface PeriodCoefficient {
+  id_enseignant: string;
+  id_matiere: string;
+  id_groupe: string;
+  id_type_periode: number;
+  coefficient: number;
+}
+
+/** Une ligne de la grille « coefficients par période » : un service pour une classe, avec sa surcharge éventuelle. */
+export interface CoefficientRow {
+  key: string;
+  id_enseignant: string;
+  id_matiere: string;
+  id_groupe: string;
+  topicName: string;
+  teacherName: string;
+  groupName: string;
+  /** Coefficient du service, utilisé quand la période n'a pas de coefficient propre. */
+  base: number;
+  /** Coefficient propre à la période, ou null (« comme le service »). */
+  override: number | null;
+}
+
+export const COEFFICIENT_MAX = 100;
+
+/**
+ * Lignes de la grille pour une période : un service par classe ou groupe, avec le coefficient de la période
+ * quand il existe. Ex. Mathématiques en 3e A (coefficient 2) avec une surcharge à 3 → base 2, override 3.
+ */
+export const coefficientRows = (services: Service[], overrides: PeriodCoefficient[], periodId: number): CoefficientRow[] =>
+  services.flatMap((s) =>
+    s.groups.map((g) => ({
+      key: `${s.id_enseignant}|${s.id_matiere}|${g.id}`,
+      id_enseignant: s.id_enseignant,
+      id_matiere: s.id_matiere,
+      id_groupe: g.id,
+      topicName: s.topicName,
+      teacherName: s.teacherName,
+      groupName: g.name,
+      base: s.coefficient ?? 1,
+      override: overrides.find((o) => o.id_type_periode === periodId && o.id_enseignant === s.id_enseignant && o.id_matiere === s.id_matiere && o.id_groupe === g.id)?.coefficient ?? null,
+    })),
+  );
+
+/** Saisie d'un coefficient : vide = « comme le service » (null), sinon un entier de 0 à 100 ; `undefined` si invalide. */
+export const parseCoefficient = (input: string): number | null | undefined => {
+  const v = input.trim();
+  if (v === "") return null;
+  if (!/^\d+$/.test(v)) return undefined;
+  const n = Number(v);
+  return n <= COEFFICIENT_MAX ? n : undefined;
+};
+
+/** Corps de `PUT /viescolaire/service/coefficient-periode` ; `coefficient: null` retire la surcharge. */
+export const coefficientPayload = (row: Pick<CoefficientRow, "id_enseignant" | "id_matiere" | "id_groupe">, periodId: number, coefficient: number | null) => ({
+  id_enseignant: row.id_enseignant,
+  id_matiere: row.id_matiere,
+  id_groupe: row.id_groupe,
+  id_type_periode: periodId,
+  coefficient,
+});

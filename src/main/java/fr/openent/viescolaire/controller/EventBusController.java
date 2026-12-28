@@ -672,7 +672,10 @@ public class EventBusController extends ControllerHelper {
                     oService.put("evaluable", bEvaluable);
                 }
 
-                servicesService.getServicesSQL(idStructure, oService, getJsonArrayBusResultHandler(message));
+                // idPeriode (type de période, ex. « Brevet blanc ») : le coefficient renvoyé est celui de cette période.
+                Object idPeriode = message.body().getValue("idPeriode");
+                servicesService.getServicesSQL(idStructure, oService, idPeriode instanceof Number ? ((Number) idPeriode).longValue() : null,
+                        getJsonArrayBusResultHandler(message));
             }
             break;
             case "getAllServices": {

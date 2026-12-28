@@ -2,6 +2,7 @@ package fr.openent.viescolaire.controller;
 
 
 import fr.openent.viescolaire.core.constants.Field;
+import fr.openent.viescolaire.helper.ServiceCoefficientHelper;
 import fr.openent.viescolaire.security.AccessIfMyStructure;
 import fr.openent.viescolaire.security.AccessIfMyStructureParamService;
 import fr.openent.viescolaire.security.ParamServicesRight;
@@ -112,5 +113,44 @@ public class ServicesController extends ControllerHelper {
         } else {
             servicesConfigurationService.deleteService(ServicesHelper.getParams(request), config.getJsonObject(Field.SERVICES), defaultResponseHandler(request));
         }
+    }
+
+    @Get("/services/coefficients-periodes")
+    @ApiDoc("Coefficients de service propres à une période (surcharges). Paramètres : idEtablissement, idPeriode (facultatif)")
+    @SecuredAction(value = "", type = ActionType.RESOURCE)
+    @ResourceFilter(AccessIfMyStructure.class)
+    public void getPeriodCoefficients(final HttpServerRequest request) {
+        String structureId = request.getParam("idEtablissement");
+        if (structureId == null) {
+            badRequest(request, "idEtablissement is null");
+            return;
+        }
+        Long idPeriode = null;
+        try {
+            idPeriode = request.getParam("idPeriode") != null ? Long.valueOf(request.getParam("idPeriode")) : null;
+        } catch (NumberFormatException e) {
+            badRequest(request, "idPeriode is not a number");
+            return;
+        }
+        servicesConfigurationService.getPeriodCoefficients(structureId, idPeriode, arrayResponseHandler(request));
+    }
+
+    @Put("/service/coefficient-periode")
+    @ApiDoc("Pose ou retire (coefficient null) le coefficient d'un service pour une période. Corps : id_enseignant, id_matiere, id_groupe, id_type_periode, coefficient. Paramètre : idEtablissement")
+    @ResourceFilter(ParamServicesRight.class)
+    @SecuredAction(value = "", type = ActionType.RESOURCE)
+    public void setPeriodCoefficient(final HttpServerRequest request) {
+        String structureId = request.getParam("idEtablissement");
+        if (structureId == null) {
+            badRequest(request, "idEtablissement is null");
+            return;
+        }
+        RequestUtils.bodyToJson(request, body -> {
+            if (!ServiceCoefficientHelper.isValid(body)) {
+                badRequest(request, "invalid body");
+            } else {
+                servicesConfigurationService.setPeriodCoefficient(structureId, body, arrayResponseHandler(request));
+            }
+        });
     }
 }

@@ -46,6 +46,14 @@ export const HINTS: Record<string, Hint> = {
     text: "Le découpage de l'année de chaque classe : année entière, semestres ou trimestres. Il sert aux notes, aux bulletins et au suivi des absences. « Fin de saisie » est la date après laquelle les enseignants ne peuvent plus saisir de notes pour la période ; « Visibilité des bulletins » ouvre le bulletin aux familles et ferme la saisie.",
     example: "Trimestre 1 du 1er septembre au 30 novembre, saisie des notes jusqu'au 5 décembre, conseil de classe le 8 décembre.",
   },
+  "school.periodes.specifiques": {
+    text: "Des périodes de notation à part, qui ne remplacent ni les trimestres ni les semestres : un brevet blanc, un bac blanc, une épreuve commune. Chaque période a son nom et ses dates ; on la choisit dans le relevé de notes et dans la saisie d'un devoir. Les devoirs qui lui sont rattachés comptent dans la moyenne de cette période seulement, pas dans celle du trimestre ni de l'année. Elle ne peut être supprimée que si aucune note ni appréciation n'y est rattachée.",
+    example: "« Brevet blanc » du 3 au 7 février 2027 pour les classes de 3e A et 3e B : les notes de l'épreuve apparaissent dans la période « Brevet blanc », et le trimestre 2 reste inchangé.",
+  },
+  "school.services.coefficients": {
+    text: "Le poids d'une matière dans la moyenne générale d'une période spécifique (brevet blanc, bac blanc…). Laissé vide, le coefficient du service s'applique, comme dans les trimestres. Renseigné, il ne vaut que pour cette période : les autres périodes et les calculs existants ne changent pas. Le bulletin de la période affiche ce coefficient.",
+    example: "Mathématiques en 3e A a un coefficient 2 ; pour le « Brevet blanc » on saisit 3 : les mathématiques comptent 3 dans la moyenne du brevet blanc, et toujours 2 dans les trimestres.",
+  },
   "school.initialisation": {
     text: "Crée d'un coup les bases de l'établissement : l'année scolaire, la trame horaire par défaut (lundi au vendredi, mercredi après-midi libre), les vacances de la zone choisie, la matière et le service par défaut. À faire une fois, en début de vie de l'établissement ; si une année existe déjà, elle est mise à jour. « Réinitialiser » remet l'établissement à « non initialisé » et supprime les cours et services créés avec la matière par défaut.",
     example: "Du 1er septembre 2026 au 4 juillet 2027, zone B (Morlaix) : l'établissement passe à « Initialisé » en quelques secondes, avec ses vacances et ses plages horaires.",
