@@ -50,7 +50,7 @@ public class MementoController extends ControllerHelper {
     @SecuredAction(value = "", type = ActionType.RESOURCE)
     public void postComment(HttpServerRequest request) {
         RequestUtils.bodyToJson(request, pathPrefix + "memento_comment", body -> UserUtils.getUserInfos(eb, request,
-                user -> mementoService.postComment(request.getParam("id"), user.getUserId(), body.getString("comment"), defaultResponseHandler(request))));
+                user -> mementoService.postComment(request.getParam("id"), user.getUserId(), body.getString("comment"), body.getBoolean("shared"), defaultResponseHandler(request))));
     }
 
     @Put("/memento/students/:id/relatives/priority")
