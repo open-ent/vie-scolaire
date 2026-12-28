@@ -44,7 +44,7 @@ const SECTION_LABEL: Record<SectionId, [string, string]> = {
   presences: ["viescolaire.presences.title", "Présences"],
   diary: ["viescolaire.cdt.title", "Cahier de textes"],
   edt: ["viescolaire.edt.title", "Emploi du temps"],
-  memento: ["viescolaire.memento.title", "Mémento élève"],
+  memento: ["viescolaire.memento.onglet.title", "Mémento élève"],
 };
 
 const SCHOOL_LABEL: Record<SchoolTabId, [string, string]> = {
