@@ -32,6 +32,10 @@ export const HINTS: Record<string, Hint> = {
     text: "Les réglages du cahier de textes : les types de devoirs et de séances que les enseignants peuvent choisir, et les classes qui tiennent un cahier de textes.",
     example: "Types de devoir « Exercices » et « Leçon à apprendre » ; le cahier de textes est tenu pour la 6e A mais pas pour le groupe de soutien.",
   },
+  "tab.memento": {
+    text: "Le mémento de l'élève : un mémo personnel par élève, pour noter ce qu'il faut garder en tête (santé, famille, comportement). Par défaut, seul son auteur le lit ; la case « Partager ce mémo » l'ouvre en lecture seule aux autres enseignants et personnels ayant accès au mémento.",
+    example: "L'infirmière note « Allergie aux arachides, protocole connu » et partage le mémo : le professeur principal de la 6e A le lit, sans pouvoir le modifier.",
+  },
   "tab.edt": {
     text: "Les réglages de l'emploi du temps : préparer l'année, importer les emplois du temps fournis par l'Éducation nationale, nommer les types de cours.",
     example: "En septembre : « Initialiser » l'année du 1er septembre 2026 au 4 juillet 2027 en zone B, puis importer les fichiers de STS-Web, puis créer l'étiquette « Demi-classe » (abréviation « 1/2 »).",
