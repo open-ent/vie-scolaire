@@ -54,7 +54,7 @@ public class DefaultTimeSlotServiceTest {
                 new JsonObject().put("id", "id3").put("structureId", "structureId3").put("name", "name3").put("startHour", "startHour3").put("endHour", "endHour3")
         );
         JsonObject result = Whitebox.invokeMethod(this.defaultTimeSlotService, "insertSlot", slots);
-        String expected = "{\"action\":\"prepared\",\"statement\":\"INSERT INTO viesco.slots(id, structure_id, name, start_hour, end_hour) VALUES (?, ?, ?, ?, ?),(?, ?, ?, ?, ?),(?, ?, ?, ?, ?)\",\"values\":[\"id1\",\"structureId1\",\"name1\",\"startHour1\",\"endHour1\",\"id2\",\"structureId2\",\"name2\",\"startHour2\",\"endHour2\",\"id3\",\"structureId3\",\"name3\",\"startHour3\",\"endHour3\"]}";
+        String expected = "{\"action\":\"prepared\",\"statement\":\"INSERT INTO viesco.slots(id, structure_id, name, start_hour, end_hour) VALUES (?, ?, ?, ?::time, ?::time),(?, ?, ?, ?::time, ?::time),(?, ?, ?, ?::time, ?::time)\",\"values\":[\"id1\",\"structureId1\",\"name1\",\"startHour1\",\"endHour1\",\"id2\",\"structureId2\",\"name2\",\"startHour2\",\"endHour2\",\"id3\",\"structureId3\",\"name3\",\"startHour3\",\"endHour3\"]}";
         ctx.assertEquals(expected, result.toString());
     }
 

@@ -20,6 +20,15 @@ describe("onglets principaux", () => {
   });
 });
 
+describe("mémento élève", () => {
+  it("n'apparaît que pour qui a accès au mémento, en dernier onglet", () => {
+    expect(visibleSections({})).not.toContain("memento");
+    expect(visibleSections({ memento: false, apps, services })).not.toContain("memento");
+    expect(visibleSections({ memento: true })).toEqual(["ecole", "memento"]);
+    expect(visibleSections({ memento: true, apps, services })).toEqual(["ecole", "competences", "presences", "diary", "edt", "memento"]);
+  });
+});
+
 describe("super-administrateur", () => {
   it("voit tous les onglets dont le service est activé, sans application ni droit nominatif", () => {
     expect(visibleSections({ superAdmin: true, services })).toEqual(["ecole", "competences", "presences", "diary", "edt"]);

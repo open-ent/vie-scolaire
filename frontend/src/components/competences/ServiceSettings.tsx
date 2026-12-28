@@ -55,6 +55,11 @@ export const ServiceSettings = ({ structureId, notify }: SectionProps) => {
   const shown = useMemo(() => sortRows(applyWords(rows, words, classWords), sort.key, sort.asc), [rows, words, classWords, sort]);
   const today = new Date().toISOString().slice(0, 10);
   const modaliteIds = (modalites.data ?? []).map((m) => m.id);
+  /** « F – Option facultative » : la lettre seule ne dit rien à l'utilisateur. */
+  const modaliteLabel = (id: string) => {
+    const libelle = (modalites.data ?? []).find((m) => m.id === id)?.libelle;
+    return libelle ? `${id} – ${libelle}` : id;
+  };
   const failedLoad = [classes, matieres, teachers, modalites, services].some((q) => q.isError);
   const updateError = tr("evaluation.service.error.update", "Erreur lors de la mise a jour du service.");
 
@@ -210,6 +215,12 @@ export const ServiceSettings = ({ structureId, notify }: SectionProps) => {
           </button>
         ))}
       </div>
+      <p className="text-muted small mb-12" data-vsco-comp-service-modalite-hint>
+        {tr(
+          "evaluation.service.modalite.hint",
+          "La modalité précise la nature de l'enseignement. Une matière en « F – Option facultative » garde sa propre moyenne mais n'entre pas dans la moyenne générale de l'élève, de la classe, ni dans son minimum et son maximum. Exemple : 18/20 en latin (facultatif) et 10/20 en mathématiques (obligatoire) donnent une moyenne générale de 10/20.",
+        )}
+      </p>
       {failedLoad && (
         <p className="text-danger" role="alert">
           {tr("evaluation.service.error.get", "Erreur lors de la recupereration des services.")}
@@ -327,7 +338,7 @@ export const ServiceSettings = ({ structureId, notify }: SectionProps) => {
                         </option>
                         {modaliteIds.map((m) => (
                           <option key={m} value={m}>
-                            {m}
+                            {modaliteLabel(m)}
                           </option>
                         ))}
                       </select>
@@ -389,8 +400,8 @@ export const ServiceSettings = ({ structureId, notify }: SectionProps) => {
                         <td>
                           <select className="form-select form-select-sm" aria-label={`${tr("evaluation.service.columns.modalite", "Modalité")} ${p.nom_groupe}`} value={p.modalite} onChange={(e) => set({ modalite: e.target.value })}>
                             {modaliteIds.map((m) => (
-                              <option key={m} value={m}>
-                                {m}
+                              <option key={modaliteLabel(m)} value={modaliteLabel(m)}>
+                                {modaliteLabel(m)}
                               </option>
                             ))}
                           </select>

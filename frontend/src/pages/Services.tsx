@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MultiTeachingModal } from "../components/MultiTeachingModal";
+import { ServicePeriodCoefficients } from "../components/ServicePeriodCoefficients";
 import { SubTopicsModal } from "../components/SubTopicsModal";
 import { useStructure } from "../components/StructureContext";
 import { isCurrent } from "../lib/multiteaching";
@@ -373,6 +374,7 @@ export const Services = () => {
           <Button type="button" color="danger" onClick={remove} data-vsco-service-delete-confirm>{tr("item.delete", "Supprimer")}</Button>
         </Modal.Footer>
       </Modal>
+      <ServicePeriodCoefficients structureId={id} services={shown} />
     </section>
   );
 };

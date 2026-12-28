@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDrafts, byClass, checkDrafts, classesDiffer, currentPeriod, Draft, filterClasses, hasError, periodFamilies, periodName, periodsPayload, Periode, sortDrafts } from "./periods";
+import { buildDrafts, byClass, checkSpecific, emptySpecificDraft, hasSpecificError, regularPeriods, specificGroups, specificPayload, checkDrafts, classesDiffer, currentPeriod, Draft, filterClasses, hasError, periodFamilies, periodName, periodsPayload, Periode, sortDrafts } from "./periods";
 
 const p = (id_classe: string, dt: string, fn: string, over: Partial<Periode> = {}): Periode => ({ id_classe, timestamp_dt: dt, timestamp_fn: fn, date_fin_saisie: fn, ...over });
 const d = (dt: string, fn: string, fs = fn): Draft => ({ timestamp_dt: dt, timestamp_fn: fn, date_fin_saisie: fs, date_conseil_classe: fn, publication_bulletin: false });
@@ -70,5 +70,41 @@ describe("contrôle des périodes saisies", () => {
       idClasses: ["a", "b"],
       periodes: [{ timestamp_dt: "2025-09-01", timestamp_fn: "2025-12-31", date_fin_saisie: "2025-12-31", date_conseil_classe: "2025-12-31", publication_bulletin: false }],
     });
+  });
+});
+
+describe("périodes spécifiques (brevet blanc, bac blanc…)", () => {
+  const spec = (id_classe: string, id_type: number, libelle: string, dt: string, fn: string): Periode => ({ id_classe, id_type, type: 4, libelle, timestamp_dt: dt, timestamp_fn: fn, date_fin_saisie: fn, date_conseil_classe: fn });
+  const all = [
+    p("a", "2025-09-01", "2025-12-31", { type: 3, id_type: 1 }),
+    spec("a", 9, "Brevet blanc", "2026-02-03", "2026-02-07"),
+    spec("b", 9, "Brevet blanc", "2026-02-03", "2026-02-07"),
+    spec("a", 10, "Bac blanc", "2026-01-12", "2026-01-16"),
+  ];
+  it("les périodes ordinaires excluent les périodes spécifiques", () => {
+    expect(regularPeriods(all)).toHaveLength(1);
+    expect(byClass(regularPeriods(all)).get("a")).toHaveLength(1);
+  });
+  it("regroupe une période spécifique par type, avec toutes ses classes, triée par début", () => {
+    const g = specificGroups(all);
+    expect(g.map((x) => x.libelle)).toEqual(["Bac blanc", "Brevet blanc"]);
+    expect(g[1].classIds).toEqual(["a", "b"]);
+  });
+  it("la famille spécifique n'est pas une famille ordinaire", () => {
+    expect(periodFamilies([{ id: 1, type: 3, ordre: 1 }, { id: 9, type: 4, ordre: 1, libelle: "Brevet blanc" }])).toEqual([3]);
+  });
+  it("signale nom vide, fin avant début, fin de saisie avant début et absence de classe", () => {
+    const ok = { ...emptySpecificDraft("2026-02-03"), libelle: "Brevet blanc", timestamp_fn: "2026-02-07", date_fin_saisie: "2026-02-10" };
+    expect(hasSpecificError(checkSpecific(ok, ["a"], true))).toBe(false);
+    expect(checkSpecific({ ...ok, libelle: "  " }, ["a"], true).label).toBe(true);
+    expect(checkSpecific({ ...ok, timestamp_fn: "2026-02-01" }, ["a"], true).dates).toBe(true);
+    expect(checkSpecific({ ...ok, date_fin_saisie: "2026-02-01" }, ["a"], true).entry).toBe(true);
+    expect(checkSpecific(ok, [], true).classes).toBe(true);
+    expect(checkSpecific(ok, [], false).classes).toBe(false);
+  });
+  it("le corps de création porte les classes, celui de modification non", () => {
+    const d = { ...emptySpecificDraft("2026-02-03"), libelle: " Brevet blanc ", timestamp_fn: "2026-02-07" };
+    expect(specificPayload(d, ["a"])).toMatchObject({ idClasses: ["a"], libelle: "Brevet blanc" });
+    expect(specificPayload(d)).not.toHaveProperty("idClasses");
   });
 });

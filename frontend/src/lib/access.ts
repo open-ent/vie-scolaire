@@ -32,3 +32,21 @@ export const canAccessApp = (apps: App[] | undefined, address: string): boolean 
  */
 export const isDirector1DNonAdmc = (actions: Action[] | undefined, superAdmin: boolean): boolean =>
   hasWorkflow(actions, "presences.init.settings.1d") && hasWorkflow(actions, "presences.init.popup") && !superAdmin;
+
+/**
+ * Qui peut créer, modifier ou supprimer une période spécifique : même règle que le serveur (`AdminOwnStructureRight`).
+ * Super-administrateur, ou droit « period.year.manage » sur un établissement de l'usager, ou fonction ADML
+ * (administrateur local) dont le périmètre contient l'établissement.
+ * Exemple : une directrice ADML de l'établissement A le peut sur A, pas sur B ; un enseignant ne le peut jamais.
+ * `adminLocalScope` vient de `functions.ADMIN_LOCAL.scope` de userinfo ; absent, on suppose « pas ADML » (le serveur reste juge).
+ */
+export const canManagePeriods = (
+  actions: Action[] | undefined,
+  superAdmin: boolean,
+  adminLocalScope: string[] | undefined,
+  userStructureIds: string[] | undefined,
+  structureId: string,
+): boolean =>
+  superAdmin
+  || ((userStructureIds ?? []).includes(structureId) && hasWorkflow(actions, RIGHTS.periodYearManage))
+  || (adminLocalScope ?? []).includes(structureId);

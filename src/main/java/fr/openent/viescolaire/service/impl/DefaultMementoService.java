@@ -30,18 +30,22 @@ public class DefaultMementoService extends DBService implements MementoService {
         Promise<JsonObject> classesPromise = Promise.promise();
         Promise<JsonObject> informationPromise = Promise.promise();
         Promise<JsonArray> relativesPromise = Promise.promise();
-        Promise<String> commentPromise = Promise.promise();
+        Promise<JsonObject> commentPromise = Promise.promise();
+        Promise<JsonArray> sharedCommentsPromise = Promise.promise();
 
 
 
-        Future.all(classesPromise.future(), informationPromise.future(), relativesPromise.future(), commentPromise.future()).onComplete(res -> {
+        Future.all(classesPromise.future(), informationPromise.future(), relativesPromise.future(), commentPromise.future(), sharedCommentsPromise.future()).onComplete(res -> {
             if (res.failed()) handler.handle(new Either.Left<>(res.cause().toString()));
             else {
                 JsonObject student = informationPromise.future().result();
                 student.put("classes", classesPromise.future().result().getJsonArray("classes", new JsonArray()));
                 student.put("class_id", classesPromise.future().result().getJsonArray("id", new JsonArray()));
                 student.put("relatives", relativesPromise.future().result());
-                student.put("comment", commentPromise.future().result());
+                // mémo de l'utilisateur courant (texte + choix de partage) et mémos partagés par les autres, en lecture seule
+                student.put("comment", commentPromise.future().result().getString("comment", ""));
+                student.put("shared", commentPromise.future().result().getBoolean("shared", false));
+                student.put("shared_comments", sharedCommentsPromise.future().result());
                 handler.handle(new Either.Right<>(student));
             }
         });
@@ -50,24 +54,75 @@ public class DefaultMementoService extends DBService implements MementoService {
         retrieveStudentAndItsFunctionalGroups(id, informationPromise);
         retrieveStudentClasses(id, classesPromise);
         getStudentComment(id, user, commentPromise);
+        getSharedComments(id, user, sharedCommentsPromise);
     }
 
     @Override
-    public void postComment(String student, String user, String comment, Handler<Either<String, JsonObject>> handler) {
-        String query = "INSERT INTO " + Viescolaire.MEMENTO_SCHEMA + ".comments (student, owner, comment) VALUES (?, ?, ?) " +
-                "ON CONFLICT ON CONSTRAINT uniq_comment DO UPDATE SET comment = ? WHERE comments.owner = ? AND comments.student = ?;";
-        JsonArray params = new JsonArray(Arrays.asList(student, user, comment, comment, user, student));
+    public void postComment(String student, String user, String comment, Boolean shared, Handler<Either<String, JsonObject>> handler) {
+        // `shared` absent (ancienne IHM qui n'envoie que le texte) : le choix de partage déjà fait est conservé, un nouveau mémo est privé.
+        String query = "INSERT INTO " + Viescolaire.MEMENTO_SCHEMA + ".comments (student, owner, comment, shared) VALUES (?, ?, ?, COALESCE(?::boolean, false)) " +
+                "ON CONFLICT ON CONSTRAINT uniq_comment DO UPDATE SET comment = ?, shared = COALESCE(?::boolean, comments.shared) WHERE comments.owner = ? AND comments.student = ?;";
+        JsonArray params = new JsonArray().add(student).add(user).add(comment).add(shared)
+                .add(comment).add(shared).add(user).add(student);
 
         sql.prepared(query, params, SqlResult.validUniqueResultHandler(handler));
     }
 
-    private void getStudentComment(String student, String user, Promise<String> promise) {
-        String query = "SELECT comment FROM " + Viescolaire.MEMENTO_SCHEMA + ".comments WHERE owner = ? AND student = ?;";
+    /** Mémo de l'utilisateur courant : texte et choix de partage. */
+    private void getStudentComment(String student, String user, Promise<JsonObject> promise) {
+        String query = "SELECT comment, shared FROM " + Viescolaire.MEMENTO_SCHEMA + ".comments WHERE owner = ? AND student = ?;";
         JsonArray params = new JsonArray(Arrays.asList(user, student));
         sql.prepared(query, params, SqlResult.validUniqueResultHandler(res -> {
             if (res.isLeft()) promise.fail(res.left().getValue());
-            else promise.complete(res.right().getValue().getString("comment", ""));
+            else promise.complete(res.right().getValue());
         }));
+    }
+
+    /**
+     * Mémos que les autres personnels ont choisi de partager sur cet élève : jamais ceux de l'utilisateur courant,
+     * jamais un mémo vide. Chaque entrée porte l'auteur (identifiant et nom) et le texte.
+     */
+    private void getSharedComments(String student, String user, Promise<JsonArray> promise) {
+        String query = "SELECT owner, comment FROM " + Viescolaire.MEMENTO_SCHEMA + ".comments " +
+                "WHERE student = ? AND shared = true AND owner <> ? AND comment IS NOT NULL AND comment <> '' ORDER BY id;";
+        JsonArray params = new JsonArray(Arrays.asList(student, user));
+        sql.prepared(query, params, SqlResult.validResultHandler(res -> {
+            if (res.isLeft()) {
+                promise.fail(res.left().getValue());
+                return;
+            }
+            JsonArray rows = res.right().getValue();
+            if (rows.isEmpty()) {
+                promise.complete(new JsonArray());
+                return;
+            }
+            JsonArray ids = new JsonArray();
+            for (int i = 0; i < rows.size(); i++) ids.add(rows.getJsonObject(i).getString("owner"));
+            neo4j.execute("MATCH (u:User) WHERE u.id IN $ids RETURN u.id AS id, u.displayName AS name",
+                    new JsonObject().put("ids", ids), Neo4jResult.validResultHandler(names -> {
+                        if (names.isLeft()) {
+                            promise.fail(names.left().getValue());
+                            return;
+                        }
+                        promise.complete(withAuthorNames(rows, names.right().getValue()));
+                    }));
+        }));
+    }
+
+    /** Associe à chaque mémo partagé le nom de son auteur (vide si le compte n'existe plus). */
+    public static JsonArray withAuthorNames(JsonArray rows, JsonArray users) {
+        JsonArray out = new JsonArray();
+        for (int i = 0; i < rows.size(); i++) {
+            JsonObject row = rows.getJsonObject(i);
+            String name = "";
+            for (int j = 0; j < users.size(); j++) {
+                if (row.getString("owner").equals(users.getJsonObject(j).getString("id"))) {
+                    name = users.getJsonObject(j).getString("name", "");
+                }
+            }
+            out.add(new JsonObject().put("owner", row.getString("owner")).put("owner_name", name).put("comment", row.getString("comment")));
+        }
+        return out;
     }
 
     /**

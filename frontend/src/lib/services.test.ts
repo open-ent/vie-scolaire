@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alreadyExists, createPayload, deletePath, enrich, filterServices, RawService, sortServices, typeFilterQuery } from "./services";
+import { alreadyExists, coefficientPayload, coefficientRows, createPayload, parseCoefficient, deletePath, enrich, filterServices, RawService, sortServices, typeFilterQuery } from "./services";
 
 const matieres = [{ id: "m1", name: "Maths", externalId: "0098", source: "AAF", sous_matieres: [{ id_type_sousmatiere: 6 }] }, { id: "m2", name: "Anglais", externalId: "0100", source: "AAF" }];
 const teachers = [{ id: "t1", displayName: "DUPONT Anne" }, { id: "t2", displayName: "MARTIN Paul" }];
@@ -48,5 +48,41 @@ describe("services d'enseignement", () => {
     expect(createPayload("s1", "t1", "m1", ["g1", "g2"], true)).toMatchObject({ id_etablissement: "s1", id_groupes: ["g1", "g2"], evaluable: true, modalite: "S", coefficient: 1 });
     expect(deletePath(raw({ id_groups: ["g1", "g2"] }))).toBe("/viescolaire/service?id_matiere=m1&id_groups=g1,g2&id_enseignant=t1");
     expect(deletePath(raw())).toBe("/viescolaire/service?id_matiere=m1&id_groups=g1&id_enseignant=t1");
+  });
+});
+
+describe("coefficients de service par période", () => {
+  const services = enrich([raw({ id_groups: ["g1", "g2"], coefficient: 2 }), raw({ id_matiere: "m2", id_groupe: "g1" })], matieres, teachers, groups, subs);
+  it("une ligne par service et par classe, avec le coefficient du service par défaut (1 s'il est absent)", () => {
+    const rows = coefficientRows(services, [], 9);
+    expect(rows.map((r) => [r.topicName, r.groupName, r.base, r.override])).toEqual([
+      ["Maths (0098 - AAF)", "5B", 2, null],
+      ["Maths (0098 - AAF)", "6A", 2, null],
+      ["Anglais (0100 - AAF)", "6A", 1, null],
+    ]);
+  });
+  it("reprend la surcharge de la période demandée seulement", () => {
+    const overrides = [
+      { id_enseignant: "t1", id_matiere: "m1", id_groupe: "g1", id_type_periode: 9, coefficient: 3 },
+      { id_enseignant: "t1", id_matiere: "m1", id_groupe: "g2", id_type_periode: 10, coefficient: 5 },
+    ];
+    const rows = coefficientRows(services, overrides, 9);
+    expect(rows.find((r) => r.groupName === "6A" && r.topicName.startsWith("Maths"))?.override).toBe(3);
+    expect(rows.find((r) => r.groupName === "5B")?.override).toBeNull();
+  });
+  it("une saisie vide garde le coefficient du service ; sinon un entier de 0 à 100", () => {
+    expect(parseCoefficient("")).toBeNull();
+    expect(parseCoefficient(" 3 ")).toBe(3);
+    expect(parseCoefficient("0")).toBe(0);
+    expect(parseCoefficient("100")).toBe(100);
+    expect(parseCoefficient("101")).toBeUndefined();
+    expect(parseCoefficient("2,5")).toBeUndefined();
+    expect(parseCoefficient("-1")).toBeUndefined();
+    expect(parseCoefficient("abc")).toBeUndefined();
+  });
+  it("le corps d'enregistrement porte le service, la période et le coefficient (null pour retirer)", () => {
+    const [row] = coefficientRows(services, [], 9);
+    expect(coefficientPayload(row, 9, 3)).toEqual({ id_enseignant: "t1", id_matiere: "m1", id_groupe: "g2", id_type_periode: 9, coefficient: 3 });
+    expect(coefficientPayload(row, 9, null).coefficient).toBeNull();
   });
 });

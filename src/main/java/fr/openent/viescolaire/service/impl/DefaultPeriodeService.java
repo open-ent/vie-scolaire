@@ -20,6 +20,7 @@ package fr.openent.viescolaire.service.impl;
 
 import fr.openent.Viescolaire;
 import fr.openent.viescolaire.core.constants.Field;
+import fr.openent.viescolaire.helper.SpecificPeriodHelper;
 import fr.openent.viescolaire.service.ClasseService;
 import fr.openent.viescolaire.service.GroupeService;
 import fr.openent.viescolaire.service.PeriodeService;
@@ -89,7 +90,7 @@ public class DefaultPeriodeService extends SqlCrudService implements PeriodeServ
         StringBuilder query = new StringBuilder();
         JsonArray params = new JsonArray();
 
-        query.append("SELECT type, ordre FROM viesco.rel_type_periode WHERE id = ?");
+        query.append("SELECT type, ordre, libelle FROM viesco.rel_type_periode WHERE id = ?");
         params.add(idTypePeriode);
 
         Sql.getInstance().prepared(query.toString(), params,
@@ -102,7 +103,9 @@ public class DefaultPeriodeService extends SqlCrudService implements PeriodeServ
                             if(stringJsonArrayEither.right().getValue().size() > 0) {
                                 String type = String.valueOf(((JsonObject) stringJsonArrayEither.right().getValue().getJsonObject(0)).getInteger("type"));
                                 String ordre = String.valueOf(((JsonObject) stringJsonArrayEither.right().getValue().getJsonObject(0)).getInteger("ordre"));
-                                result = I18n.getInstance().translate("viescolaire.periode." + type, getHost(request),
+                                String libelle = stringJsonArrayEither.right().getValue().getJsonObject(0).getString("libelle");
+                                // Période spécifique (ex. « Brevet blanc ») : son nom remplace « famille + rang ».
+                                result = libelle != null ? libelle : I18n.getInstance().translate("viescolaire.periode." + type, getHost(request),
                                         I18n.acceptLanguage(request)) + " " + ordre;
                             } else {
                                 result = I18n.getInstance().translate("viescolaire.utils.annee", getHost(request), I18n.acceptLanguage(request));
@@ -247,9 +250,19 @@ public class DefaultPeriodeService extends SqlCrudService implements PeriodeServ
 
     @Override
     public void getTypePeriodes(Handler<Either<String, JsonArray>> handler) {
-        JsonArray fields = new JsonArray();
-        fields.add("id").add("type").add("ordre");
-        Sql.getInstance().select("viesco.rel_type_periode", fields, validResultHandler(handler));
+        getTypePeriodes(null, handler);
+    }
+
+    @Override
+    public void getTypePeriodes(String idEtablissement, Handler<Either<String, JsonArray>> handler) {
+        // Types génériques (année, semestres, trimestres) + périodes spécifiques de l'établissement demandé seulement.
+        String query = "SELECT id, type, ordre, libelle FROM viesco.rel_type_periode WHERE id_etablissement IS NULL"
+                + (idEtablissement != null ? " OR id_etablissement = ?" : "") + " ORDER BY type, ordre";
+        JsonArray values = new JsonArray();
+        if (idEtablissement != null) {
+            values.add(idEtablissement);
+        }
+        Sql.getInstance().prepared(query, values, validResultHandler(handler));
     }
 
     @Override
@@ -336,7 +349,7 @@ public class DefaultPeriodeService extends SqlCrudService implements PeriodeServ
 
         query.append("SELECT periode.id_type, MAX(periode.timestamp_dt) AS timestamp_dt, ")
                 .append("MIN(timestamp_fn) AS timestamp_fn, MIN(date_fin_saisie) AS date_fin_saisie, ")
-                .append("rel_type_periode.ordre, rel_type_periode.type ")
+                .append("rel_type_periode.ordre, rel_type_periode.type, rel_type_periode.libelle ")
                 .append("FROM viesco.periode ")
                 .append(" INNER JOIN ")
                 .append( Viescolaire.VSCO_SCHEMA + ".rel_type_periode ON id_type = rel_type_periode.id ")
@@ -356,7 +369,7 @@ public class DefaultPeriodeService extends SqlCrudService implements PeriodeServ
                 values.add(id_groupe);
             }
         }
-        query.append(" GROUP BY periode.id_type, rel_type_periode.ordre, rel_type_periode.type ");
+        query.append(" GROUP BY periode.id_type, rel_type_periode.ordre, rel_type_periode.type, rel_type_periode.libelle ");
 
         Sql.getInstance().prepared(query.toString(), values,
                 new DeliveryOptions().setSendTimeout(Viescolaire.TIME_OUT_HANDLER),
@@ -404,7 +417,7 @@ public class DefaultPeriodeService extends SqlCrudService implements PeriodeServ
         StringBuilder query = new StringBuilder();
         JsonArray values = new JsonArray();
 
-        query.append("SELECT periode.* , type , ordre ")
+        query.append("SELECT periode.* , type , ordre, libelle ")
                 .append(" FROM " + Viescolaire.VSCO_SCHEMA + ".periode ")
                 .append(" INNER JOIN ")
                 .append( Viescolaire.VSCO_SCHEMA + ".rel_type_periode ON id_type = rel_type_periode.id ")
@@ -443,7 +456,8 @@ public class DefaultPeriodeService extends SqlCrudService implements PeriodeServ
         JsonArray values = new JsonArray();
         String query = "SELECT id_etablissement, id_classe,MIN( timestamp_dt) as date_debut, MAX(timestamp_fn)as date_fin FROM " +
                 "(SELECT id, id_etablissement,timestamp_dt, timestamp_fn , id_classe, id_type FROM "+ Viescolaire.VSCO_SCHEMA+ ".periode "+
-                "WHERE id_etablissement = ? AND id_classe IN "+ Sql.listPrepared(idClasses) +") date "+
+                "WHERE id_etablissement = ? AND id_classe IN "+ Sql.listPrepared(idClasses) +
+                " AND id_type NOT IN (SELECT id FROM viesco.rel_type_periode WHERE type = " + SpecificPeriodHelper.FAMILY + ")) date "+
                 "GROUP BY id_classe, id_etablissement";
 
         values.add(idEtablissement);
@@ -492,6 +506,8 @@ public class DefaultPeriodeService extends SqlCrudService implements PeriodeServ
                             final Map<String, Integer> idClassPeriodClassNumberMap = stringJsonArrayEvent.right().getValue().stream()
                                     .filter(JsonObject.class::isInstance)
                                     .map(JsonObject.class::cast)
+                                    // Les périodes spécifiques (brevet blanc…) varient d'une classe à l'autre : hors décompte.
+                                    .filter(p -> !Integer.valueOf(SpecificPeriodHelper.FAMILY).equals(p.getInteger("type")))
                                     .collect(Collectors.groupingBy(periodClass -> periodClass.getString("id_classe", "")))
                                     .entrySet()
                                     .stream()
@@ -562,7 +578,7 @@ public class DefaultPeriodeService extends SqlCrudService implements PeriodeServ
         final JsonArray values = new JsonArray();
         values.add(periodes.length);
 
-        String query = "SELECT * FROM viesco.rel_type_periode WHERE type = ? ORDER BY ordre";
+        String query = "SELECT * FROM viesco.rel_type_periode WHERE type = ? AND id_etablissement IS NULL ORDER BY ordre";
         Sql.getInstance().prepared(query, values, validResultHandler(stringJsonArrayEither -> {
             if (stringJsonArrayEither.isRight()) {
                 JsonArray result = stringJsonArrayEither.right().getValue();
@@ -761,7 +777,9 @@ public class DefaultPeriodeService extends SqlCrudService implements PeriodeServ
      */
     private JsonObject deletePeriodeStatement(String[] idClasses) {
         StringBuilder query = new StringBuilder()
-                .append("DELETE FROM viesco.periode WHERE id_classe IN " + Sql.listPrepared(idClasses));
+                .append("DELETE FROM viesco.periode WHERE id_classe IN " + Sql.listPrepared(idClasses))
+                // Les périodes spécifiques (brevet blanc…) ont leur propre cycle de vie : jamais effacées ici.
+                .append(" AND id_type NOT IN (SELECT id FROM viesco.rel_type_periode WHERE type = " + SpecificPeriodHelper.FAMILY + ")");
 
         JsonArray values = new JsonArray();
         for(String id : idClasses) {
@@ -785,8 +803,11 @@ public class DefaultPeriodeService extends SqlCrudService implements PeriodeServ
         query.append("UPDATE notes.devoirs " )
                 .append(" SET id_periode = subquery.id_type" )
                 .append(" FROM (SELECT * FROM viesco.periode WHERE periode.id_classe IN " + Sql.listPrepared(idClasses))
+                // Un devoir d'une période spécifique garde sa période (les dates peuvent chevaucher un trimestre).
+                .append(" AND periode.id_type NOT IN (SELECT id FROM viesco.rel_type_periode WHERE type = " + SpecificPeriodHelper.FAMILY + ")")
                 .append(" ) AS subquery ")
                 .append(" WHERE devoirs.date BETWEEN subquery.timestamp_dt AND subquery.timestamp_fn ")
+                .append(" AND devoirs.id_periode NOT IN (SELECT id FROM viesco.rel_type_periode WHERE type = " + SpecificPeriodHelper.FAMILY + ")")
                 .append(" AND  devoirs.id IN (SELECT devoirs.id ")
                 .append("                FROM notes.devoirs ")
                 .append("                LEFT JOIN notes.rel_devoirs_groupes ")
@@ -827,6 +848,59 @@ public class DefaultPeriodeService extends SqlCrudService implements PeriodeServ
                 }
             }
         });
+    }
+
+
+    @Override
+    public void createSpecificPeriode(String idEtablissement, JsonArray idClasses, JsonObject body,
+                                      Handler<Either<String, JsonArray>> handler) {
+        List<String> errors = SpecificPeriodHelper.validate(body);
+        if (!errors.isEmpty() || idClasses == null || idClasses.isEmpty()) {
+            handler.handle(new Either.Left<>("createSpecificPeriode : invalid " + (errors.isEmpty() ? "idClasses" : errors)));
+            return;
+        }
+        String[] classes = idClasses.stream().map(String::valueOf).toArray(String[]::new);
+        checkGroupeEtab(classes, etab -> {
+            if (etab.isRight() && etab.right().getValue().equals(idEtablissement)) {
+                JsonArray statements = new JsonArray().add(SpecificPeriodHelper.createStatement(idEtablissement, idClasses, body));
+                Sql.getInstance().transaction(statements, validResultHandler(handler));
+            } else {
+                handler.handle(new Either.Left<>(etab.isRight() ? "createSpecificPeriode : Groups aren't in the given structure." : etab.left().getValue()));
+            }
+        });
+    }
+
+    @Override
+    public void updateSpecificPeriode(String idEtablissement, Long idType, JsonObject body,
+                                      Handler<Either<String, JsonArray>> handler) {
+        List<String> errors = SpecificPeriodHelper.validate(body);
+        if (!errors.isEmpty() || idType == null) {
+            handler.handle(new Either.Left<>("updateSpecificPeriode : invalid " + errors));
+            return;
+        }
+        JsonArray statements = new JsonArray()
+                .add(SpecificPeriodHelper.renameStatement(idEtablissement, idType, body.getString("libelle")))
+                .add(SpecificPeriodHelper.datesStatement(idEtablissement, idType, body));
+        Sql.getInstance().transaction(statements, validResultHandler(handler));
+    }
+
+    @Override
+    public void deleteSpecificPeriode(String idEtablissement, Long idType, Handler<Either<String, JsonArray>> handler) {
+        if (idType == null) {
+            handler.handle(new Either.Left<>("deleteSpecificPeriode : idType is required"));
+            return;
+        }
+        JsonObject usage = SpecificPeriodHelper.usageQuery(idEtablissement, idType);
+        Sql.getInstance().prepared(usage.getString("statement"), usage.getJsonArray("values"), validUniqueResultHandler(count -> {
+            if (count.isLeft()) {
+                handler.handle(new Either.Left<>(count.left().getValue()));
+            } else if (count.right().getValue().getLong("nb", 0L) > 0) {
+                // Les notes et appréciations sont rattachées à la période en cascade : on refuse plutôt que de les perdre.
+                handler.handle(new Either.Left<>("deleteSpecificPeriode : period has notes"));
+            } else {
+                Sql.getInstance().transaction(SpecificPeriodHelper.deleteStatements(idEtablissement, idType), validResultHandler(handler));
+            }
+        }));
     }
 
     @Override

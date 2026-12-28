@@ -19,6 +19,7 @@ package fr.openent.viescolaire.controller;
 
 import fr.openent.Viescolaire;
 import fr.openent.viescolaire.security.AdminRightPeriode;
+import fr.openent.viescolaire.security.AdminOwnStructureRight;
 import fr.openent.viescolaire.security.AdminRightStructure;
 import fr.openent.viescolaire.service.PeriodeService;
 import fr.openent.viescolaire.service.UtilsService;
@@ -79,14 +80,14 @@ public class PeriodeController extends ControllerHelper {
     }
 
     @Get("/periodes/types")
-    @ApiDoc("Retourne l'ensemble des types de periodes")
+    @ApiDoc("Retourne les types de periodes (génériques + périodes spécifiques de l'établissement idEtablissement, s'il est fourni)")
     @SecuredAction(value = "", type = ActionType.AUTHENTICATED)
     public void getTypePeriodes(final HttpServerRequest request){
         UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
             @Override
             public void handle(UserInfos user) {
                 if (user != null) {
-                    periodeService.getTypePeriodes(arrayResponseHandler(request));
+                    periodeService.getTypePeriodes(request.params().get("idEtablissement"), arrayResponseHandler(request));
                 } else {
                     unauthorized(request);
                 }
@@ -153,5 +154,66 @@ public class PeriodeController extends ControllerHelper {
                 }
             }
         });
+    }
+
+    @Post("/periodes/specifiques")
+    @ApiDoc("Crée une période de notation spécifique (brevet blanc, bac blanc…) pour des classes. Corps : idClasses, libelle, timestamp_dt, timestamp_fn, date_fin_saisie, date_conseil_classe. Paramètre : idEtablissement")
+    @SecuredAction(value = "", type = ActionType.RESOURCE)
+    @ResourceFilter(AdminOwnStructureRight.class)
+    public void createSpecificPeriode(final HttpServerRequest request) {
+        RequestUtils.bodyToJson(request, body -> {
+            final String idEtablissement = request.params().get("idEtablissement");
+            if (idEtablissement == null || body.getJsonArray("idClasses") == null) {
+                badRequest(request);
+            } else {
+                periodeService.createSpecificPeriode(idEtablissement, body.getJsonArray("idClasses"), body, arrayResponseHandler(request));
+            }
+        });
+    }
+
+    @Put("/periodes/specifiques/:id")
+    @ApiDoc("Modifie le nom et les dates d'une période spécifique pour toutes ses classes. Paramètre : idEtablissement")
+    @SecuredAction(value = "", type = ActionType.RESOURCE)
+    @ResourceFilter(AdminOwnStructureRight.class)
+    public void updateSpecificPeriode(final HttpServerRequest request) {
+        RequestUtils.bodyToJson(request, body -> {
+            final String idEtablissement = request.params().get("idEtablissement");
+            final Long idType = parseId(request.params().get("id"));
+            if (idEtablissement == null || idType == null) {
+                badRequest(request);
+            } else {
+                periodeService.updateSpecificPeriode(idEtablissement, idType, body, arrayResponseHandler(request));
+            }
+        });
+    }
+
+    @Delete("/periodes/specifiques/:id")
+    @ApiDoc("Supprime une période spécifique ; refusée (409) si des notes ou appréciations y sont rattachées. Paramètre : idEtablissement")
+    @SecuredAction(value = "", type = ActionType.RESOURCE)
+    @ResourceFilter(AdminOwnStructureRight.class)
+    public void deleteSpecificPeriode(final HttpServerRequest request) {
+        final String idEtablissement = request.params().get("idEtablissement");
+        final Long idType = parseId(request.params().get("id"));
+        if (idEtablissement == null || idType == null) {
+            badRequest(request);
+            return;
+        }
+        periodeService.deleteSpecificPeriode(idEtablissement, idType, result -> {
+            if (result.isRight()) {
+                Renders.renderJson(request, new JsonObject().put("status", "ok"));
+            } else if (result.left().getValue().contains("has notes")) {
+                Renders.renderError(request, new JsonObject().put("error", "period.has.notes"), 409, "period.has.notes");
+            } else {
+                badRequest(request, result.left().getValue());
+            }
+        });
+    }
+
+    private static Long parseId(String value) {
+        try {
+            return value == null ? null : Long.valueOf(value);
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 }

@@ -17,6 +17,18 @@ public interface ServicesService extends CrudService {
 
     void getServicesSQL(String idEtablissement, JsonObject oService, Handler<Either<String, JsonArray>> handler) ;
 
+    /**
+     * Services SQL dont le coefficient est celui de la période {@code idPeriode} (type de période) : la surcharge
+     * du service pour cette période si elle existe, sinon le coefficient du service. {@code null} : comme sans période.
+     */
+    void getServicesSQL(String idEtablissement, JsonObject oService, Long idPeriode, Handler<Either<String, JsonArray>> handler);
+
+    /** Surcharges de coefficient de l'établissement (une période, ou toutes si {@code idPeriode} est null). */
+    void getPeriodCoefficients(String idEtablissement, Long idPeriode, Handler<Either<String, JsonArray>> handler);
+
+    /** Pose, modifie ou retire (coefficient null) la surcharge de coefficient d'un service pour une période. */
+    void setPeriodCoefficient(String idEtablissement, JsonObject body, Handler<Either<String, JsonArray>> handler);
+
     void getServicesNeo(String structureId, Handler<Either<String, JsonArray>> result);
 
     void deleteService(JsonObject oService, JsonObject moduleServices, Handler<Either<String, JsonObject>> handler);

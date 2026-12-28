@@ -13,6 +13,8 @@ import { CompetencesSettings } from "./pages/CompetencesSettings";
 import { HintText } from "./components/HintText";
 import { EdtSettings } from "./pages/EdtSettings";
 import { Exclusions } from "./pages/Exclusions";
+import { Memento } from "./pages/Memento";
+import { mementoService } from "./services/memento.service";
 import { Groupings } from "./pages/Groupings";
 import { Periods } from "./pages/Periods";
 import { PresencesSettings } from "./pages/PresencesSettings";
@@ -42,6 +44,7 @@ const SECTION_LABEL: Record<SectionId, [string, string]> = {
   presences: ["viescolaire.presences.title", "Présences"],
   diary: ["viescolaire.cdt.title", "Cahier de textes"],
   edt: ["viescolaire.edt.title", "Emploi du temps"],
+  memento: ["viescolaire.memento.onglet.title", "Mémento élève"],
 };
 
 const SCHOOL_LABEL: Record<SchoolTabId, [string, string]> = {
@@ -108,7 +111,7 @@ const Section = ({ sections, canInitEdt }: { sections: SectionId[]; canInitEdt: 
   return (
     <div data-vsco-section={id}>
       <HintText id={`tab.${id}`} />
-      {id === "edt" ? <EdtSettings canInit={canInitEdt} /> : id === "diary" ? <CdtSettings /> : id === "presences" ? <PresencesSettings /> : id === "competences" ? <CompetencesSettings /> : <Placeholder id={id} />}
+      {id === "memento" ? <Memento /> : id === "edt" ? <EdtSettings canInit={canInitEdt} /> : id === "diary" ? <CdtSettings /> : id === "presences" ? <PresencesSettings /> : id === "competences" ? <CompetencesSettings /> : <Placeholder id={id} />}
     </div>
   );
 };
@@ -118,7 +121,9 @@ const App = () => {
   useEffect(() => installTabStyle(), []);
   const me = useMe();
   const ctx = useMemo(() => contextOf(me.data), [me.data]);
-  const sections = useMemo(() => visibleSections(ctx), [ctx]);
+  // Mémento élève : proposé aux enseignants et personnels (le serveur tranche, `GET /memento/access`).
+  const mementoAccess = useQuery({ queryKey: ["memento-access"], staleTime: Infinity, queryFn: () => mementoService.access().catch(() => false) });
+  const sections = useMemo(() => visibleSections({ ...ctx, memento: !!mementoAccess.data }), [ctx, mementoAccess.data]);
   const schoolTabs = useMemo(() => visibleSchoolTabs(ctx), [ctx]);
   // Super-administrateur : aucun établissement n'est « rattaché » à son compte, on lui propose tous ceux de la plateforme.
   const allStructures = useQuery({
