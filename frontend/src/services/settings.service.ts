@@ -73,6 +73,9 @@ export const teachingService = {
   subTopics: (structureId: string) => http().get<import("../lib/services").SubTopic[]>(`/viescolaire/types/sousmatieres?idStructure=${structureId}`),
   create: (body: object) => http().post<unknown>("/viescolaire/service", body, JSON_HEADERS),
   remove: (path: string) => http().delete<unknown>(path),
+  periodCoefficients: async (structureId: string, periodId: number) =>
+    (await http().get<import("../lib/services").PeriodCoefficient[]>(`/viescolaire/services/coefficients-periodes?idEtablissement=${structureId}&idPeriode=${periodId}`)) ?? [],
+  setPeriodCoefficient: (structureId: string, body: object) => http().put<unknown>(`/viescolaire/service/coefficient-periode?idEtablissement=${structureId}`, body, JSON_HEADERS),
 };
 
 export const multiTeachingService = {
