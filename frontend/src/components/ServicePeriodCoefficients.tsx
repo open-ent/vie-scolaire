@@ -37,7 +37,7 @@ export const ServicePeriodCoefficients = ({ structureId, services }: { structure
     if (!canWrite || !row || raw === undefined || periodId === null) return;
     const value = parseCoefficient(raw);
     if (value === undefined) {
-      setMessage({ ok: false, text: t("viescolaire.service.coefficient.invalide", { defaultValue: "Le coefficient est un nombre entier de 0 à {{max}}, ou vide pour garder celui du service.", max: COEFFICIENT_MAX }) });
+      setMessage({ ok: false, text: t("viescolaire.service.coefficient.invalide", { defaultValue: "Le coefficient est un nombre entier de 0 à [[max]], ou vide pour garder celui du service.", max: COEFFICIENT_MAX }) });
       return;
     }
     try {
