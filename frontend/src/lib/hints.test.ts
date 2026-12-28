@@ -5,6 +5,11 @@ import { HINTS, hintOf } from "./hints";
 import { SCHOOL_TAB_IDS } from "./tabs";
 
 describe("explications des écrans", () => {
+  it("l'onglet du mémento explique le partage, avec un exemple", () => {
+    const h = hintOf("tab.memento");
+    expect(h?.text).toMatch(/Partager ce mémo/);
+    expect(h?.example).toBeDefined();
+  });
   it("chaque sous-onglet de l'établissement est expliqué", () => {
     for (const id of SCHOOL_TAB_IDS) expect(hintOf(`school.${id}`), id).toBeDefined();
   });

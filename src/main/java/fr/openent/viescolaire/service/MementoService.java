@@ -23,9 +23,10 @@ public interface MementoService {
      * @param student Student identifier
      * @param user    User that post the comment
      * @param comment Comment content
+     * @param shared  true : mémo partagé en lecture avec les autres personnels ; false : privé ; null : choix précédent conservé (privé si nouveau mémo)
      * @param handler Function handler returning data
      */
-    void postComment(String student, String user, String comment, Handler<Either<String, JsonObject>> handler);
+    void postComment(String student, String user, String comment, Boolean shared, Handler<Either<String, JsonObject>> handler);
 
 
     /**

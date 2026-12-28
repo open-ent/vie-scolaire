@@ -8,7 +8,7 @@ export interface Services {
   edt?: boolean;
 }
 
-export type SectionId = "ecole" | "competences" | "presences" | "diary" | "edt";
+export type SectionId = "ecole" | "competences" | "presences" | "diary" | "edt" | "memento";
 export const SCHOOL_TAB_IDS = ["annee", "periodes", "exclusions", "creneaux", "services", "regroupements", "trombinoscope", "initialisation"] as const;
 export type SchoolTabId = "annee" | "periodes" | "exclusions" | "creneaux" | "services" | "regroupements" | "trombinoscope" | "initialisation";
 
@@ -17,6 +17,8 @@ export interface Context {
   apps?: App[];
   superAdmin?: boolean;
   services?: Services;
+  /** Accès au mémento élève (enseignant ou personnel), connu par `GET /viescolaire/memento/access`. */
+  memento?: boolean;
 }
 
 /** Onglets principaux visibles : « École » toujours, les autres selon l'application accessible et le service activé (le super-administrateur accède à toutes les applications). */
@@ -27,6 +29,7 @@ export const visibleSections = (c: Context): SectionId[] => {
   if (s.presences && (c.superAdmin || canAccessApp(c.apps, "/presences")) && !isDirector1DNonAdmc(c.actions, !!c.superAdmin)) out.push("presences");
   if (s.diary && (c.superAdmin || canAccessApp(c.apps, "/diary"))) out.push("diary");
   if (s.edt && (c.superAdmin || canAccessApp(c.apps, "/edt")) && !isDirector1DNonAdmc(c.actions, !!c.superAdmin)) out.push("edt");
+  if (c.memento) out.push("memento");
   return out;
 };
 

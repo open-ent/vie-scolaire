@@ -5,6 +5,9 @@
   "properties": {
     "comment": {
       "type": "string"
+    },
+    "shared": {
+      "type": "boolean"
     }
   },
   "required": [
