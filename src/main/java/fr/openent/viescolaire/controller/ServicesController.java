@@ -4,6 +4,7 @@ package fr.openent.viescolaire.controller;
 import fr.openent.viescolaire.core.constants.Field;
 import fr.openent.viescolaire.helper.ServiceCoefficientHelper;
 import fr.openent.viescolaire.security.AccessIfMyStructure;
+import fr.openent.viescolaire.security.AdminOwnStructureRight;
 import fr.openent.viescolaire.security.AccessIfMyStructureParamService;
 import fr.openent.viescolaire.security.ParamServicesRight;
 import fr.openent.viescolaire.security.WorkflowActionUtils;
@@ -137,7 +138,7 @@ public class ServicesController extends ControllerHelper {
 
     @Put("/service/coefficient-periode")
     @ApiDoc("Pose ou retire (coefficient null) le coefficient d'un service pour une période. Corps : id_enseignant, id_matiere, id_groupe, id_type_periode, coefficient. Paramètre : idEtablissement")
-    @ResourceFilter(ParamServicesRight.class)
+    @ResourceFilter(AdminOwnStructureRight.class)
     @SecuredAction(value = "", type = ActionType.RESOURCE)
     public void setPeriodCoefficient(final HttpServerRequest request) {
         String structureId = request.getParam("idEtablissement");

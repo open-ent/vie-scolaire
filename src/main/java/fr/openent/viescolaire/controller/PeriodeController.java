@@ -19,6 +19,7 @@ package fr.openent.viescolaire.controller;
 
 import fr.openent.Viescolaire;
 import fr.openent.viescolaire.security.AdminRightPeriode;
+import fr.openent.viescolaire.security.AdminOwnStructureRight;
 import fr.openent.viescolaire.security.AdminRightStructure;
 import fr.openent.viescolaire.service.PeriodeService;
 import fr.openent.viescolaire.service.UtilsService;
@@ -158,7 +159,7 @@ public class PeriodeController extends ControllerHelper {
     @Post("/periodes/specifiques")
     @ApiDoc("Crée une période de notation spécifique (brevet blanc, bac blanc…) pour des classes. Corps : idClasses, libelle, timestamp_dt, timestamp_fn, date_fin_saisie, date_conseil_classe. Paramètre : idEtablissement")
     @SecuredAction(value = "", type = ActionType.RESOURCE)
-    @ResourceFilter(AdminRightStructure.class)
+    @ResourceFilter(AdminOwnStructureRight.class)
     public void createSpecificPeriode(final HttpServerRequest request) {
         RequestUtils.bodyToJson(request, body -> {
             final String idEtablissement = request.params().get("idEtablissement");
@@ -173,7 +174,7 @@ public class PeriodeController extends ControllerHelper {
     @Put("/periodes/specifiques/:id")
     @ApiDoc("Modifie le nom et les dates d'une période spécifique pour toutes ses classes. Paramètre : idEtablissement")
     @SecuredAction(value = "", type = ActionType.RESOURCE)
-    @ResourceFilter(AdminRightStructure.class)
+    @ResourceFilter(AdminOwnStructureRight.class)
     public void updateSpecificPeriode(final HttpServerRequest request) {
         RequestUtils.bodyToJson(request, body -> {
             final String idEtablissement = request.params().get("idEtablissement");
@@ -189,7 +190,7 @@ public class PeriodeController extends ControllerHelper {
     @Delete("/periodes/specifiques/:id")
     @ApiDoc("Supprime une période spécifique ; refusée (409) si des notes ou appréciations y sont rattachées. Paramètre : idEtablissement")
     @SecuredAction(value = "", type = ActionType.RESOURCE)
-    @ResourceFilter(AdminRightStructure.class)
+    @ResourceFilter(AdminOwnStructureRight.class)
     public void deleteSpecificPeriode(final HttpServerRequest request) {
         final String idEtablissement = request.params().get("idEtablissement");
         final Long idType = parseId(request.params().get("id"));
