@@ -124,4 +124,16 @@ public interface PeriodeService extends CrudService {
      * @param handler reponse
      */
     public void updatePublicationBulletin (Integer idPeriode, Boolean publiBulletin, Handler<Either<String,JsonObject>>handler);
+
+    /** Types de période : génériques + périodes spécifiques de l'établissement (null = génériques seulement). */
+    void getTypePeriodes(String idEtablissement, Handler<Either<String, JsonArray>> handler);
+
+    /** Crée une période spécifique (ex. « Brevet blanc ») pour les classes données. */
+    void createSpecificPeriode(String idEtablissement, JsonArray idClasses, JsonObject body, Handler<Either<String, JsonArray>> handler);
+
+    /** Modifie le nom et les dates d'une période spécifique pour toutes les classes qui la portent. */
+    void updateSpecificPeriode(String idEtablissement, Long idType, JsonObject body, Handler<Either<String, JsonArray>> handler);
+
+    /** Supprime une période spécifique ; refusée si des notes ou appréciations y sont rattachées. */
+    void deleteSpecificPeriode(String idEtablissement, Long idType, Handler<Either<String, JsonArray>> handler);
 }

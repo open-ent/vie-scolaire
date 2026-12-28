@@ -21,7 +21,10 @@ export const timeSlotService = {
 
 export const periodService = {
   list: (structureId: string) => http().get<import("../lib/periods").Periode[]>(`/viescolaire/periodes?idEtablissement=${structureId}`),
-  types: () => http().get<import("../lib/periods").PeriodType[]>("/viescolaire/periodes/types"),
+  types: (structureId?: string) => http().get<import("../lib/periods").PeriodType[]>(`/viescolaire/periodes/types${structureId ? `?idEtablissement=${structureId}` : ""}`),
+  createSpecific: (structureId: string, body: object) => http().post<unknown>(`/viescolaire/periodes/specifiques?idEtablissement=${structureId}`, body, JSON_HEADERS),
+  updateSpecific: (structureId: string, typeId: number, body: object) => http().put<unknown>(`/viescolaire/periodes/specifiques/${typeId}?idEtablissement=${structureId}`, body, JSON_HEADERS),
+  removeSpecific: (structureId: string, typeId: number) => http().delete<unknown>(`/viescolaire/periodes/specifiques/${typeId}?idEtablissement=${structureId}`),
   save: (body: object) => http().put<unknown>("/viescolaire/periodes", body, JSON_HEADERS),
   publish: (periodId: number, publication: boolean) => http().put<unknown>(`/viescolaire/periode/${periodId}?publication=${publication}`),
 };
