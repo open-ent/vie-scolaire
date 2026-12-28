@@ -26,7 +26,7 @@ describe("erreur levée par le client de la plateforme (409 suppression de péri
   it("forme réelle : periodService.removeSpecific sur un 409 du serveur", async () => {
     const { odeServices } = await import("@open-ent/client");
     const { periodService } = await import("../services/settings.service");
-    const axios = odeServices.http().axios;
+    const axios = (odeServices.http() as unknown as { axios: { defaults: { adapter: unknown } } }).axios;
     axios.defaults.adapter = async () => {
       throw Object.assign(new Error("Request failed"), { response: { status: 409, statusText: "Conflict", headers: {}, data: { error: "period.has.notes" } } });
     };
