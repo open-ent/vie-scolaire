@@ -61,6 +61,14 @@ describe("fumée : onglet Compétences", () => {
       await waitFor(() => expect(container.querySelector(marks[id]), id).toBeTruthy());
     }
   });
+  it("services : explique la modalité facultative et nomme la modalité en toutes lettres", async () => {
+    const { container } = mount();
+    await waitFor(() => expect(container.querySelector("[data-vsco-comp-panel]")).toBeTruthy());
+    fireEvent.click(container.querySelector('[data-vsco-comp-section-link="services"]')!);
+    await waitFor(() => expect(container.querySelector("[data-vsco-comp-service-row]")).toBeTruthy());
+    expect(container.querySelector("[data-vsco-comp-service-modalite-hint]")).toBeTruthy();
+    expect(screen.getAllByText("S – Tronc").length).toBeGreaterThan(0);
+  });
   it("ouvre les fenêtres de création", async () => {
     const { container } = mount();
     await waitFor(() => expect(container.querySelector("[data-vsco-comp-panel]")).toBeTruthy());
