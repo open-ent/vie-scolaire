@@ -190,7 +190,7 @@ export const Periods = () => {
                   <td>{fmt(current?.date_conseil_classe)}</td>
                   <td>
                     {current && (
-                      <input type="checkbox" checked={!!current.publication_bulletin} onChange={(e) => publish(current.id, e.target.checked)} aria-label={`${t("viescolaire.utils.publication.bulletin", { defaultValue: "Visibilité des bulletins aux parents" })} ${c.name}`} data-vsco-period-publish={c.name} />
+                      <input type="checkbox" checked={!!current.publication_bulletin} onChange={(e) => publish(current.id, e.target.checked)} disabled={!canWrite} title={canWrite ? undefined : t("viescolaire.utils.publication.bulletin.reserve", { defaultValue: "Réservé à l'administrateur de l'établissement" })} aria-label={`${t("viescolaire.utils.publication.bulletin", { defaultValue: "Visibilité des bulletins aux parents" })} ${c.name}`} data-vsco-period-publish={c.name} />
                     )}
                   </td>
                 </tr>

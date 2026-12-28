@@ -747,6 +747,7 @@
   "viescolaire.utils.periodes": "Périodes",
   "viescolaire.utils.publication.bulletin": "Visibilité des bulletins aux parents",
   "viescolaire.utils.publication.bulletin.explication": "une fois cette case cochée aucune saisie ne sera possible pour la période concernée",
+  "viescolaire.utils.publication.bulletin.reserve": "Réservé à l'administrateur de l'établissement",
   "viescolaire.utils.reason": "motif",
   "viescolaire.utils.reason.absences": "Motifs d'absences",
   "viescolaire.utils.reason.appel": "Motifs d'appels oubliés",

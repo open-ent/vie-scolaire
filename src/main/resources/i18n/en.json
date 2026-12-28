@@ -747,6 +747,7 @@
   "viescolaire.utils.periodes": "Terms",
   "viescolaire.utils.publication.bulletin": "Visibility of report cards to parents",
   "viescolaire.utils.publication.bulletin.explication": "once this box is ticked, no entry will be possible for the term concerned",
+  "viescolaire.utils.publication.bulletin.reserve": "Reserved to the school administrator",
   "viescolaire.utils.reason": "reason",
   "viescolaire.utils.reason.absences": "Absence reasons",
   "viescolaire.utils.reason.appel": "Missed register reasons",
