@@ -4,11 +4,13 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { HintText } from "../components/HintText";
 import { useStructure } from "../components/StructureContext";
+import { canManagePeriods } from "../lib/access";
 import { httpStatus } from "../lib/httpError";
 import {
   buildDrafts, byClass, checkDrafts, checkSpecific, classesDiffer, currentPeriod, Draft, emptySpecificDraft, filterClasses, hasError, hasSpecificError, periodFamilies, periodName, periodsPayload, regularPeriods, sortDrafts, SpecificDraft, specificGroups, SpecificGroup, specificPayload, toDrafts, toSpecificDraft,
 } from "../lib/periods";
 import { toInputDate } from "../lib/schoolYear";
+import { useMe } from "../services/queries";
 import { periodService, timeSlotService } from "../services/settings.service";
 
 const FAMILY_LABEL: Record<number, string> = { 1: "Année", 2: "Semestre", 3: "Trimestre" };
@@ -20,6 +22,9 @@ export const Periods = () => {
   const { t } = useTranslation("viescolaire");
   const structure = useStructure();
   const qc = useQueryClient();
+  const me = useMe();
+  // le serveur refuse (403) l'écriture à qui n'administre pas l'établissement : on ne propose alors que la consultation
+  const canWrite = !!me.data && canManagePeriods(me.data.actions, me.data.superAdmin, me.data.adminLocalScope, me.data.structureIds, structure.id);
   const classesQ = useQuery({ queryKey: ["classes", structure.id], queryFn: () => timeSlotService.classes(structure.id) });
   const periodsQ = useQuery({ queryKey: ["periods", structure.id], queryFn: () => periodService.list(structure.id) });
   const typesQ = useQuery({ queryKey: ["periodTypes", structure.id], queryFn: () => periodService.types(structure.id), staleTime: Infinity });
@@ -198,9 +203,17 @@ export const Periods = () => {
       <section className="mt-32" data-vsco-specific>
         <h3 className="h5 mb-8">{t("viescolaire.periode.specifique.titre", { defaultValue: "Périodes spécifiques (brevet blanc, bac blanc…)" })}</h3>
         <HintText id="school.periodes.specifiques" />
-        <Button type="button" color="primary" className="mb-16" onClick={() => openSpecific()} data-vsco-specific-add>
-          {t("viescolaire.periode.specifique.ajouter", { defaultValue: "Ajouter une période spécifique" })}
-        </Button>
+        {canWrite ? (
+          <Button type="button" color="primary" className="mb-16" onClick={() => openSpecific()} data-vsco-specific-add>
+            {t("viescolaire.periode.specifique.ajouter", { defaultValue: "Ajouter une période spécifique" })}
+          </Button>
+        ) : (
+          me.data && (
+            <p className="text-muted" data-vsco-specific-readonly>
+              {t("viescolaire.periode.specifique.lectureSeule", { defaultValue: "Seule la direction de l'établissement peut créer, modifier ou supprimer une période. Exemple : un brevet blanc de mars." })}
+            </p>
+          )
+        )}
         {deleteError === "notes" && (
           <p className="text-danger" role="alert" data-vsco-specific-delete-error>
             {t("viescolaire.periode.specifique.notes", { defaultValue: "Suppression impossible : des notes ou des appréciations sont rattachées à cette période." })}
@@ -230,12 +243,16 @@ export const Periods = () => {
                   <td>{fmt(g.timestamp_fn)}</td>
                   <td>{fmt(g.date_fin_saisie)}</td>
                   <td className="text-nowrap">
-                    <Button type="button" color="tertiary" variant="ghost" onClick={() => openSpecific(g)} data-vsco-specific-edit={g.libelle}>
-                      {t("viescolaire.utils.modifier", { defaultValue: "Modifier" })}
-                    </Button>
-                    <Button type="button" color="danger" variant="ghost" onClick={() => removeSpecific(g)} data-vsco-specific-delete={g.libelle}>
-                      {t("viescolaire.utils.supprimer", { defaultValue: "Supprimer" })}
-                    </Button>
+                    {canWrite && (
+                      <>
+                        <Button type="button" color="tertiary" variant="ghost" onClick={() => openSpecific(g)} data-vsco-specific-edit={g.libelle}>
+                          {t("viescolaire.utils.modifier", { defaultValue: "Modifier" })}
+                        </Button>
+                        <Button type="button" color="danger" variant="ghost" onClick={() => removeSpecific(g)} data-vsco-specific-delete={g.libelle}>
+                          {t("viescolaire.utils.supprimer", { defaultValue: "Supprimer" })}
+                        </Button>
+                      </>
+                    )}
                   </td>
                 </tr>
               ))}

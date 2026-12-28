@@ -10,6 +10,8 @@ export interface Me {
   actions: Action[];
   apps: App[];
   superAdmin: boolean;
+  /** Établissements dont l'usager est ADML (`functions.ADMIN_LOCAL.scope`). */
+  adminLocalScope: string[];
 }
 
 interface UserInfo {
@@ -20,6 +22,12 @@ interface UserInfo {
   apps?: App[];
   functions?: Record<string, unknown>;
 }
+
+/** Établissements de la fonction ADML : `{ ADMIN_LOCAL: { scope: ["A", "B"] } }` donne `["A", "B"]` ; tout autre forme donne `[]`. */
+export const adminLocalScopeOf = (functions: Record<string, unknown> | undefined): string[] => {
+  const scope = (functions?.ADMIN_LOCAL as { scope?: unknown } | undefined)?.scope;
+  return Array.isArray(scope) ? scope.filter((x): x is string => typeof x === "string") : [];
+};
 
 /** Identité, établissements, droits et applications de l'usager connecté. */
 export const useMe = () =>
@@ -35,6 +43,7 @@ export const useMe = () =>
         actions: u.authorizedActions ?? [],
         apps: u.apps ?? [],
         superAdmin: !!u.functions && "SUPER_ADMIN" in u.functions,
+        adminLocalScope: adminLocalScopeOf(u.functions),
       };
     },
   });
