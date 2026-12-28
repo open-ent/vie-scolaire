@@ -2,6 +2,7 @@ package fr.openent.viescolaire.service.impl;
 
 import fr.openent.viescolaire.core.constants.Field;
 import fr.openent.viescolaire.model.InitForm.InitFormHolidays;
+import fr.openent.viescolaire.model.InitForm.InitFormSchoolYear;
 import fr.openent.viescolaire.service.*;
 import fr.wseduc.mongodb.*;
 import io.vertx.core.*;
@@ -69,13 +70,14 @@ public class DefaultInitServiceTest {
     @Test
     public void testInitExclusionPeriod_withOtherSystem(TestContext ctx) throws Exception {
         InitFormHolidays holidaysForm = Mockito.mock(InitFormHolidays.class);
+        InitFormSchoolYear schoolYearForm = Mockito.mock(InitFormSchoolYear.class);
         Mockito.when(holidaysForm.getSystem()).thenReturn(Field.OTHER);
 
         //Check if eb was called
         Mockito.verify(eb, Mockito.never()).request(Mockito.anyString(), Mockito.any(JsonObject.class), Mockito.any(Handler.class));
         Mockito.verifyNoMoreInteractions(eb);
 
-        Future<JsonObject> result = Whitebox.invokeMethod(initService, "initExclusionPeriod", STRUCTURE_ID, holidaysForm);
+        Future<JsonObject> result = Whitebox.invokeMethod(initService, "initExclusionPeriod", STRUCTURE_ID, holidaysForm, schoolYearForm);
 
         result.onComplete(res -> {
             ctx.assertTrue(res.succeeded());
@@ -86,6 +88,7 @@ public class DefaultInitServiceTest {
     @Test
     public void testInitExclusionPeriod_withInvalidZone(TestContext ctx) throws Exception {
         InitFormHolidays holidaysForm = Mockito.mock(InitFormHolidays.class);
+        InitFormSchoolYear schoolYearForm = Mockito.mock(InitFormSchoolYear.class);
         Mockito.when(holidaysForm.getSystem()).thenReturn(Field.FRENCH);
         Mockito.when(holidaysForm.getZone()).thenReturn("D");
 
@@ -93,7 +96,7 @@ public class DefaultInitServiceTest {
         Mockito.verify(eb, Mockito.never()).request(Mockito.anyString(), Mockito.any(JsonObject.class), Mockito.any(Handler.class));
         Mockito.verifyNoMoreInteractions(eb);
 
-        Future<JsonObject> result = Whitebox.invokeMethod(initService, "initExclusionPeriod", STRUCTURE_ID, holidaysForm);
+        Future<JsonObject> result = Whitebox.invokeMethod(initService, "initExclusionPeriod", STRUCTURE_ID, holidaysForm, schoolYearForm);
 
         result.onComplete(res -> {
             ctx.assertTrue(res.succeeded());
@@ -105,20 +108,21 @@ public class DefaultInitServiceTest {
     public void testInitExclusionPeriod_withValideZoneAndSystem(TestContext ctx) throws Exception {
         Async async = ctx.async();
         InitFormHolidays holidaysForm = Mockito.mock(InitFormHolidays.class);
+        InitFormSchoolYear schoolYearForm = Mockito.mock(InitFormSchoolYear.class);
         Mockito.when(holidaysForm.getSystem()).thenReturn(Field.FRENCH);
-        Mockito.when(holidaysForm.getZone()).thenReturn("A");
+        Mockito.when(holidaysForm.getZone()).thenReturn("Zone A");
 
         Mockito.doAnswer((Answer<Void>) invocation -> {
             JsonObject action = invocation.getArgument(1);
             ctx.assertEquals(action.getString(Field.ACTION), "init");
             ctx.assertEquals(action.getString(Field.STRUCTUREID), STRUCTURE_ID);
-            ctx.assertEquals(action.getString(Field.ZONE), "A");
+            ctx.assertEquals(action.getString(Field.ZONE), "Zone A");
             ctx.assertFalse(action.getBoolean(Field.INITSCHOOLYEAR));
             async.complete();
             return null;
         }).when(this.eb).request(Mockito.eq(EDT_ADDRESS), Mockito.any(JsonObject.class), Mockito.any(Handler.class));
 
-        Whitebox.invokeMethod(initService, "initExclusionPeriod", STRUCTURE_ID, holidaysForm);
+        Whitebox.invokeMethod(initService, "initExclusionPeriod", STRUCTURE_ID, holidaysForm, schoolYearForm);
 
         async.awaitSuccess(10000);
     }
