@@ -2,7 +2,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { coefficientPayload, coefficientRows, COEFFICIENT_MAX, parseCoefficient, Service } from "../lib/services";
+import { canManagePeriods } from "../lib/access";
 import { specificGroups } from "../lib/periods";
+import { useMe } from "../services/queries";
 import { periodService, teachingService } from "../services/settings.service";
 import { HintText } from "./HintText";
 
@@ -13,6 +15,9 @@ import { HintText } from "./HintText";
 export const ServicePeriodCoefficients = ({ structureId, services }: { structureId: string; services: Service[] }) => {
   const { t } = useTranslation("viescolaire");
   const qc = useQueryClient();
+  const me = useMe();
+  // le serveur refuse (403) l'écriture à qui n'administre pas l'établissement : lecture seule pour les autres
+  const canWrite = !!me.data && canManagePeriods(me.data.actions, me.data.superAdmin, me.data.adminLocalScope, me.data.structureIds, structureId);
   const periodsQ = useQuery({ queryKey: ["periods", structureId], queryFn: () => periodService.list(structureId) });
   const specifics = useMemo(() => specificGroups(periodsQ.data ?? []), [periodsQ.data]);
   const [chosen, setChosen] = useState<number | null>(null);
@@ -29,7 +34,7 @@ export const ServicePeriodCoefficients = ({ structureId, services }: { structure
   const save = async (key: string) => {
     const row = rows.find((r) => r.key === key);
     const raw = edits[key];
-    if (!row || raw === undefined || periodId === null) return;
+    if (!canWrite || !row || raw === undefined || periodId === null) return;
     const value = parseCoefficient(raw);
     if (value === undefined) {
       setMessage({ ok: false, text: t("viescolaire.service.coefficient.invalide", { defaultValue: "Le coefficient est un nombre entier de 0 à {{max}}, ou vide pour garder celui du service.", max: COEFFICIENT_MAX }) });
@@ -49,6 +54,11 @@ export const ServicePeriodCoefficients = ({ structureId, services }: { structure
     <section className="mt-32" data-vsco-period-coefficients>
       <h3 className="h5 mb-8">{t("viescolaire.service.coefficient.titre", { defaultValue: "Coefficients par période spécifique" })}</h3>
       <HintText id="school.services.coefficients" />
+      {!canWrite && me.data && (
+        <p className="text-muted" data-vsco-coef-readonly>
+          {t("viescolaire.service.coefficient.lectureSeule", { defaultValue: "Seule la direction de l'établissement peut modifier ces coefficients. Exemple : donner un coefficient 3 aux mathématiques pour le brevet blanc." })}
+        </p>
+      )}
       {specifics.length === 0 ? (
         <p className="text-muted" data-vsco-coef-none>
           {t("viescolaire.service.coefficient.aucune", { defaultValue: "Aucune période spécifique : créez-en une dans « Périodes » pour lui donner des coefficients propres." })}
@@ -86,17 +96,21 @@ export const ServicePeriodCoefficients = ({ structureId, services }: { structure
                     <td>{r.teacherName}</td>
                     <td>{r.base}</td>
                     <td style={{ maxWidth: 160 }}>
-                      <input
-                        className="form-control"
-                        inputMode="numeric"
-                        value={value}
-                        placeholder={t("viescolaire.service.coefficient.commeService", { defaultValue: "comme le service" })}
-                        aria-label={`${t("viescolaire.service.coefficient.periode", { defaultValue: "Coefficient pour cette période" })} ${r.topicName} ${r.groupName}`}
-                        onChange={(e) => setEdits({ ...edits, [r.key]: e.target.value })}
-                        onBlur={() => save(r.key)}
-                        onKeyDown={(e) => { if (e.key === "Enter") save(r.key); }}
-                        data-vsco-coef-input={`${r.topicName}|${r.groupName}`}
-                      />
+                      {canWrite ? (
+                        <input
+                          className="form-control"
+                          inputMode="numeric"
+                          value={value}
+                          placeholder={t("viescolaire.service.coefficient.commeService", { defaultValue: "comme le service" })}
+                          aria-label={`${t("viescolaire.service.coefficient.periode", { defaultValue: "Coefficient pour cette période" })} ${r.topicName} ${r.groupName}`}
+                          onChange={(e) => setEdits({ ...edits, [r.key]: e.target.value })}
+                          onBlur={() => save(r.key)}
+                          onKeyDown={(e) => { if (e.key === "Enter") save(r.key); }}
+                          data-vsco-coef-input={`${r.topicName}|${r.groupName}`}
+                        />
+                      ) : (
+                        <span data-vsco-coef-value={`${r.topicName}|${r.groupName}`}>{r.override === null ? t("viescolaire.service.coefficient.commeService", { defaultValue: "comme le service" }) : r.override}</span>
+                      )}
                     </td>
                   </tr>
                 );
