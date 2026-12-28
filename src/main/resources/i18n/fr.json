@@ -555,7 +555,7 @@
   "viescolaire.libelle": "Libellé",
   "viescolaire.link.group.edit": "Rattacher le cycle",
   "viescolaire.manager": "Gestion",
-  "viescolaire.memento.title": "Mémento élève",
+  "viescolaire.memento.onglet.title": "Mémento élève",
   "viescolaire.memento.mine": "Mon mémo sur cet élève",
   "viescolaire.memento.share": "Partager ce mémo",
   "viescolaire.memento.share.hint": "Décochée, seul vous lisez ce mémo. Cochée, les autres enseignants et personnels ayant accès au mémento de cet élève le lisent, sans pouvoir le modifier. Vous pouvez la décocher à tout moment : le mémo redevient aussitôt privé.",
