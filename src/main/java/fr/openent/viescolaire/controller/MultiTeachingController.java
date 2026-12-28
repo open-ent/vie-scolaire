@@ -1,5 +1,6 @@
 package fr.openent.viescolaire.controller;
 
+import fr.openent.viescolaire.security.WorkflowActionUtils;
 import fr.openent.viescolaire.core.constants.Field;
 import fr.openent.viescolaire.security.AccessIfMyStructure;
 import fr.openent.viescolaire.security.AccessIfMyStructureParamService;
@@ -46,6 +47,12 @@ public class MultiTeachingController extends ControllerHelper {
         RequestUtils.bodyToJson(request, pathPrefix + "multiteaching_create", params -> {
 
             String structureId = params.getString(Field.STRUCTURE_ID);
+            // Le filtre a autorisé l'établissement de l'URL : le corps doit viser le même
+            // (exemple : ?structureId=A autorisé avec corps {"structure_id":"B"} est refusé).
+            if (!WorkflowActionUtils.allStructureParamsEqual(request, structureId)) {
+                unauthorized(request);
+                return;
+            }
             String mainTeacherId = params.getString(Field.MAIN_TEACHER_ID);
             JsonArray secondTeacherIds = params.getJsonArray(Field.SECOND_TEACHER_IDS);
             String subjectId = params.getString(Field.SUBJECT_ID);
@@ -69,6 +76,10 @@ public class MultiTeachingController extends ControllerHelper {
         RequestUtils.bodyToJson(request,  params -> {
             JsonArray groupsId = params.getJsonArray(Field.CLASS_OR_GROUP_IDS);
             String structureId = params.getString(Field.STRUCTURE_ID);
+            if (!WorkflowActionUtils.allStructureParamsEqual(request, structureId)) {
+                unauthorized(request);
+                return;
+            }
             String mainTeacherId = params.getString(Field.MAIN_TEACHER_ID);
             String secondTeacherId = params.getString(Field.SECOND_TEACHER_IDS);
             String subjectId = params.getString(Field.SUBJECT_ID);
@@ -91,7 +102,9 @@ public class MultiTeachingController extends ControllerHelper {
     @SecuredAction(value = "", type = ActionType.RESOURCE)
     @ResourceFilter(AccessIfMyStructureParamService.class)
     public void updateTeacher(final HttpServerRequest request) {
-        RequestUtils.bodyToJson(request, pathPrefix + "multiteaching_update", params -> {
+        RequestUtils.bodyToJson(request, pathPrefix + "multiteaching_update", params -> checkIdsInStructure(request,
+                new JsonArray().addAll(params.getJsonArray(Field.IDS_MULTITEACHINGTOUPDATE, new JsonArray()))
+                        .addAll(params.getJsonArray(Field.IDS_MULTITEACHINGTODELETE, new JsonArray())), () -> {
             String secondTeacherId = params.getJsonArray(Field.SECOND_TEACHER_IDS).getString(0);
             String startDate = params.containsKey(Field.START_DATE) ? params.getString(Field.START_DATE) : null;
             String endDate = params.containsKey(Field.END_DATE) ? params.getString(Field.END_DATE) : null;
@@ -140,6 +153,31 @@ public class MultiTeachingController extends ControllerHelper {
                         Renders.renderJson(request, response);
                     });
 
+        }));
+    }
+
+    /**
+     * Les lignes visées par leurs identifiants doivent appartenir à l'établissement de l'URL, celui que le filtre a
+     * autorisé. Exemple : un gestionnaire de A envoyant {"ids":[42]} où 42 est une ligne de B est refusé.
+     */
+    private void checkIdsInStructure(HttpServerRequest request, JsonArray ids, Runnable onOk) {
+        String structureId = WorkflowActionUtils.getParamStructure(request);
+        UserUtils.getUserInfos(eb, request, user -> {
+            if (user != null && user.isADMC()) {
+                onOk.run();
+                return;
+            }
+            if (structureId == null || !WorkflowActionUtils.allStructureParamsEqual(request, structureId)) {
+                unauthorized(request);
+                return;
+            }
+            multiTeachingService.idsBelongToStructure(ids, structureId, either -> {
+                if (either.isRight() && either.right().getValue()) {
+                    onOk.run();
+                } else {
+                    unauthorized(request);
+                }
+            });
         });
     }
 
@@ -157,7 +195,7 @@ public class MultiTeachingController extends ControllerHelper {
         RequestUtils.bodyToJson(request, entries -> {
             if (entries.containsKey(Field.IDS) && entries.getJsonArray(Field.IDS).size() > 0) {
                 JsonArray multiTeachingIds = entries.getJsonArray(Field.IDS);
-                multiTeachingService.deleteMultiTeaching(multiTeachingIds, hasCompetence(), either -> {
+                checkIdsInStructure(request, multiTeachingIds, () -> multiTeachingService.deleteMultiTeaching(multiTeachingIds, hasCompetence(), either -> {
                     if (either.isLeft()) {
                         log.error(String.format("[Vie-scolaire@%s::deleteTeacher] " +
                                 "failed to delete multiteaching : %s", this.getClass().getSimpleName(),
@@ -166,7 +204,7 @@ public class MultiTeachingController extends ControllerHelper {
                     } else {
                         renderJson(request, either.right().getValue());
                     }
-                });
+                }));
 
             } else {
                 badRequest(request);

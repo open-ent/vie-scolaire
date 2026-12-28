@@ -471,6 +471,25 @@ public class DefaultMultiTeachingService extends DBService implements MultiTeach
     }
 
     @Override
+    public void idsBelongToStructure(JsonArray multiTeachingIds, String structureId, Handler<Either<String, Boolean>> handler) {
+        if (multiTeachingIds == null || multiTeachingIds.isEmpty()) {
+            handler.handle(new Either.Right<>(true));
+            return;
+        }
+        String query = "SELECT COUNT(DISTINCT id) AS nb FROM " + VSCO_SCHEMA + "." + Viescolaire.VSCO_MULTI_TEACHING_TABLE +
+                " WHERE structure_id = ? AND id IN " + Sql.listPrepared(multiTeachingIds.getList());
+        long expected = multiTeachingIds.stream().distinct().count();
+        Sql.getInstance().prepared(query, new JsonArray().add(structureId).addAll(multiTeachingIds),
+                org.entcore.common.sql.SqlResult.validUniqueResultHandler(either -> {
+                    if (either.isLeft()) {
+                        handler.handle(new Either.Left<>(either.left().getValue()));
+                    } else {
+                        handler.handle(new Either.Right<>(either.right().getValue().getLong("nb", 0L) == expected));
+                    }
+                }));
+    }
+
+    @Override
     public void deleteMultiTeaching(JsonArray multiTeachingIds, boolean hasCompetences,
                                     Handler<Either<String, JsonObject>> handler) {
 

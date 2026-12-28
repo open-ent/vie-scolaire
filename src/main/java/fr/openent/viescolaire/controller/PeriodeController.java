@@ -21,6 +21,7 @@ import fr.openent.Viescolaire;
 import fr.openent.viescolaire.security.AdminRightPeriode;
 import fr.openent.viescolaire.security.AdminOwnStructureRight;
 import fr.openent.viescolaire.security.AdminRightStructure;
+import fr.openent.viescolaire.security.WorkflowActionUtils;
 import fr.openent.viescolaire.service.PeriodeService;
 import fr.openent.viescolaire.service.UtilsService;
 import fr.openent.viescolaire.service.impl.DefaultPeriodeService;
@@ -113,6 +114,13 @@ public class PeriodeController extends ControllerHelper {
                         @Override
                         public void handle(JsonObject resource) {
                             final String idEtablissement = resource.getString("idEtablissement");
+                            // Le filtre a autorisé l'établissement de l'URL : le corps ne peut pas en viser un autre
+                            // (exemple : ?idEtablissement=A autorisé, corps {"idEtablissement":"B"} modifierait B).
+                            if (idEtablissement == null || !WorkflowActionUtils.allStructureParamsEqual(request, idEtablissement)
+                                    || !(user.isADMC() || WorkflowActionUtils.isInMyStructures(user, idEtablissement))) {
+                                Renders.unauthorized(request);
+                                return;
+                            }
                             final String[] idClasses = (String[]) resource.getJsonArray("idClasses").getList().toArray(new String[0]);
                             final JsonObject[] periodes = utilsService.convertTo(resource.getJsonArray("periodes").getList().toArray());
 

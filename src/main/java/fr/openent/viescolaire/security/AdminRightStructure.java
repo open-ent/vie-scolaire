@@ -16,6 +16,6 @@ public class AdminRightStructure implements ResourcesProvider {
         }
         String structureId = WorkflowActionUtils.getParamStructure(resourceRequest);
         handler.handle(structureId != null && user.getStructures().contains(structureId) &&
-                WorkflowActionUtils.hasRight(user, WorkflowActionUtils.ADMIN_RIGHT));
+                WorkflowActionUtils.hasAdminRight(user));
     }
 }

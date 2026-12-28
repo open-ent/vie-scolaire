@@ -33,7 +33,8 @@ export const periodService = {
       throw withStatus(e, http().latestResponse?.status);
     }
   },
-  save: (body: object) => http().put<unknown>("/viescolaire/periodes", body, JSON_HEADERS),
+  // L'établissement doit aussi figurer dans l'URL : c'est là que le filtre d'accès le lit (corps seul = 401).
+  save: (body: { idEtablissement: string }) => http().put<unknown>(`/viescolaire/periodes?idEtablissement=${body.idEtablissement}`, body, JSON_HEADERS),
   publish: (periodId: number, publication: boolean) => http().put<unknown>(`/viescolaire/periode/${periodId}?publication=${publication}`),
 };
 

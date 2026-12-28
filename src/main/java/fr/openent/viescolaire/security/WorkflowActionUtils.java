@@ -42,8 +42,46 @@ public final class WorkflowActionUtils {
         throw new IllegalAccessError("Utility class");
     }
 
+    /**
+     * Élève ou parent : profils qui portent {@code Viescolaire.view} via le rôle « viescolaire - Lecture » mais
+     * ne sont jamais des gestionnaires. Exemple : un parent dont le groupe porte ce rôle ne doit pas pouvoir
+     * modifier les périodes de l'établissement de son enfant.
+     */
+    public static boolean isStudentOrRelative(UserInfos user) {
+        return user != null && ("Student".equals(user.getType()) || "Relative".equals(user.getType()));
+    }
+
+    /**
+     * Droit {@code Viescolaire.view} détenu par un profil susceptible d'administrer (hors élève et parent).
+     * Exemple : un enseignant ou un personnel porteur du droit passe ; un élève porteur du même droit (rôle de
+     * lecture) est refusé.
+     */
+    public static boolean hasAdminRight(UserInfos user) {
+        return user != null && !isStudentOrRelative(user) && hasRight(user, ADMIN_RIGHT);
+    }
+
+    /** Vrai si l'établissement fait partie de ceux de l'utilisateur (exemple : "abc" dans ["abc", "def"]). */
+    public static boolean isInMyStructures(UserInfos user, String structureId) {
+        return user != null && structureId != null && user.getStructures() != null && user.getStructures().contains(structureId);
+    }
+
+    /**
+     * Les paramètres d'établissement de l'URL (id_structure, idEtablissement, structureId, ...) qui sont
+     * renseignés doivent tous valoir {@code expected}. Exemple : `?idEtablissement=A&structureId=B` avec expected=A
+     * est refusé, car le filtre a pu autoriser A alors que le contrôleur lit B.
+     */
+    public static boolean allStructureParamsEqual(HttpServerRequest request, String expected) {
+        if (expected == null || expected.isEmpty()) return false;
+        for (String name : Arrays.asList(Field.ID_STRUCTURE, Field.IDETABLISSEMENT, Field.ID_ETABLISSEMENT, Field.IDSTRUCTURE, Field.STRUCTUREID, Field.STRUCTURE)) {
+            String value = request.params().get(name);
+            if (value != null && !value.isEmpty() && !value.equals(expected)) return false;
+        }
+        return true;
+    }
+
     public static boolean hasRight (UserInfos user, String action) {
         List<UserInfos.Action> actions = user.getAuthorizedActions();
+        if (actions == null) return false;
         for (UserInfos.Action userAction : actions) {
             if (action.equals(userAction.getDisplayName())) {
                 return true;

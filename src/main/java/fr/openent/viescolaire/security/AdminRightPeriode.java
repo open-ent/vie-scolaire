@@ -54,7 +54,7 @@ public class AdminRightPeriode implements ResourcesProvider {
     }
 
     private static boolean isViescoAdmin(UserInfos user, String structureId) {
-        return user.getStructures().contains(structureId) && WorkflowActionUtils.hasRight(user, WorkflowActionUtils.ADMIN_RIGHT);
+        return user.getStructures().contains(structureId) && WorkflowActionUtils.hasAdminRight(user);
     }
 
     private static boolean isLocalAdmin(UserInfos user, String structureId) {
