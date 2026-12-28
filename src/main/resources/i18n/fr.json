@@ -519,7 +519,7 @@
   "viescolaire.create.motif": "Créer un motif",
   "viescolaire.create.subEnseignement": "Ajouter sous matières",
   "viescolaire.creation.periode.annee.scolaire": "La periode de l'année scolaire a bien été sauvegardée",
-  "viescolaire.dateFin.anterieure.dateDebut": "La date de fin ne peut être anterieure à la date de début.",
+  "viescolaire.dateFin.anterieure.dateDebut": "La date de fin ne peut être antérieure à la date de début.",
   "viescolaire.dateFinSaisie.anterieur.dateEnd": "La date de fin de saisie ne peut pas être antérieure à la date de fin du remplacement",
   "viescolaire.dateFinSaisie.anterieure.dateDebut": "La date de fin de saisie ne peut être antérieure à la date de début.",
   "viescolaire.dates.premiere.classe": "Les dates de la première classe ont été chargées.",
