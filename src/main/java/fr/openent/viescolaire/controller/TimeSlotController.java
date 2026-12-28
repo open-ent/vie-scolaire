@@ -158,7 +158,7 @@ public class TimeSlotController extends ControllerHelper {
      */
     @Put("/time-slots")
     @SecuredAction(value = "", type = ActionType.RESOURCE)
-    @ResourceFilter(AdminRightStructure.class)
+    @ResourceFilter(TimeSlotManageStructure.class)
     @ApiDoc("Update forgotten notebook")
     public void update(final HttpServerRequest request) {
         if (!request.params().contains(Field.ID)) {

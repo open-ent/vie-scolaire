@@ -79,6 +79,20 @@ public final class WorkflowActionUtils {
         return true;
     }
 
+    /**
+     * Administrateur de l'établissement : porte le droit de gestion demandé (rôle « viescolaire - Administration »)
+     * sur un établissement qui est le sien, ou porte la fonction ADML sur cet établissement. Jamais un élève ou
+     * un parent. Exemple : un enseignant qui n'a que « viescolaire - Lecture » est refusé.
+     */
+    public static boolean isStructureManager(UserInfos user, String structureId, String manageRight) {
+        if (user == null || structureId == null || structureId.isEmpty() || isStudentOrRelative(user)) return false;
+        boolean inStructure = user.getStructures() != null && user.getStructures().contains(structureId);
+        if (inStructure && hasRight(user, manageRight)) return true;
+        if (user.getFunctions() == null) return false;
+        UserInfos.Function adml = user.getFunctions().get(org.entcore.common.user.DefaultFunctions.ADMIN_LOCAL);
+        return adml != null && adml.getScope() != null && adml.getScope().contains(structureId);
+    }
+
     public static boolean hasRight (UserInfos user, String action) {
         List<UserInfos.Action> actions = user.getAuthorizedActions();
         if (actions == null) return false;

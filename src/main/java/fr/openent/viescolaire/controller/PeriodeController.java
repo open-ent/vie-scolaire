@@ -21,6 +21,7 @@ import fr.openent.Viescolaire;
 import fr.openent.viescolaire.security.AdminRightPeriode;
 import fr.openent.viescolaire.security.AdminOwnStructureRight;
 import fr.openent.viescolaire.security.AdminRightStructure;
+import fr.openent.viescolaire.security.PeriodManageStructure;
 import fr.openent.viescolaire.security.WorkflowActionUtils;
 import fr.openent.viescolaire.service.PeriodeService;
 import fr.openent.viescolaire.service.UtilsService;
@@ -104,7 +105,7 @@ public class PeriodeController extends ControllerHelper {
     @Put("/periodes")
     @ApiDoc("Met à jour des periodes")
     @SecuredAction(value="", type = ActionType.RESOURCE)
-    @ResourceFilter(AdminRightStructure.class)
+    @ResourceFilter(PeriodManageStructure.class)
     public void updatePeriodes(final HttpServerRequest request){
         UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
             @Override
