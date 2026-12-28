@@ -104,7 +104,7 @@ export const Periods = () => {
     }
   };
   const removeSpecific = async (g: SpecificGroup) => {
-    if (!window.confirm(t("viescolaire.periode.specifique.confirm", { defaultValue: "Supprimer la période « {{name}} » ?", name: g.libelle }))) return;
+    if (!window.confirm(t("viescolaire.periode.specifique.confirm", { defaultValue: "Supprimer la période « [[name]] » ?", name: g.libelle }))) return;
     try {
       await periodService.removeSpecific(structure.id, g.id_type);
       setDeleteError("");

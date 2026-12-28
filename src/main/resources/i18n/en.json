@@ -603,6 +603,8 @@
   "viescolaire.parcourir": "Browse",
   "viescolaire.periode.2": "Semester",
   "viescolaire.periode.4": "Specific period",
+  "viescolaire.periode.specifique.confirm": "Delete the period \"[[name]]\"?",
+  "viescolaire.service.coefficient.invalide": "The coefficient is a whole number from 0 to [[max]], or empty to keep the service one.",
   "viescolaire.periode.3": "Term",
   "viescolaire.periode.edit": "Edit the terms",
   "viescolaire.periode.encours": "Current term",

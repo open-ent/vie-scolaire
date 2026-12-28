@@ -603,6 +603,8 @@
   "viescolaire.parcourir": "Parcourir",
   "viescolaire.periode.2": "Semestre",
   "viescolaire.periode.4": "Période spécifique",
+  "viescolaire.periode.specifique.confirm": "Supprimer la période « [[name]] » ?",
+  "viescolaire.service.coefficient.invalide": "Le coefficient est un nombre entier de 0 à [[max]], ou vide pour garder celui du service.",
   "viescolaire.periode.3": "Trimestre",
   "viescolaire.periode.edit": "Modifier les périodes",
   "viescolaire.periode.encours": "Période en cours",
