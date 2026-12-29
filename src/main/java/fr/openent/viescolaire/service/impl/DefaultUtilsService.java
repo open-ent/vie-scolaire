@@ -306,6 +306,12 @@ public class DefaultUtilsService implements UtilsService{
                                     } else {
                                         handler.handle(new Either.Right<>(sortArray(result, sortedField)));
                                     }
+                                } else {
+                                    // Exemple : idClasse absent ou inconnu => « no class or group found ». Sans cette
+                                    // branche, aucune réponse ne repartait sur le bus et le relevé attendait sans fin.
+                                    log.error("[Viescolaire@DefaultUtilsService::addStoredDeletedStudent] periodes introuvables : "
+                                            + message.left().getValue());
+                                    handler.handle(new Either.Left<>(message.left().getValue()));
                                 }
                             });
                         }
