@@ -4,8 +4,10 @@ import { useTranslation } from "react-i18next";
 import { Finder } from "../components/Finder";
 import { useStructure } from "../components/StructureContext";
 import { authorOf, effectiveShared, memoChanged } from "../lib/memento";
+import { canSummon, summonsLink } from "../lib/summons";
 import { Found } from "../lib/trombinoscope";
 import { mementoService } from "../services/memento.service";
+import { useMe } from "../services/queries";
 
 const TITLE = { fontSize: 15, fontWeight: 700 } as const;
 
@@ -14,6 +16,8 @@ const StudentMemo = ({ studentId }: { studentId: string }) => {
   const { t } = useTranslation("viescolaire");
   const tr = (k: string, d: string) => t(k, { defaultValue: d });
   const qc = useQueryClient();
+  const structure = useStructure();
+  const me = useMe();
   const student = useQuery({ queryKey: ["memento", studentId], queryFn: () => mementoService.student(studentId) });
   const [comment, setComment] = useState("");
   const [shared, setShared] = useState(false);
@@ -45,6 +49,11 @@ const StudentMemo = ({ studentId }: { studentId: string }) => {
         {data.name}
       </h2>
       <p className="text-muted">{[...(data.classes ?? []), ...(data.groups ?? [])].join(", ")}</p>
+      {canSummon(me.data?.actions) && (
+        <a className="btn btn-outline-primary mb-16" href={summonsLink({ id: studentId, name: data.name }, structure.id)} data-vsco-memento-summon>
+          {tr("viescolaire.memento.summon", "Convoquer cet élève")}
+        </a>
+      )}
 
       <div className="mb-16" data-vsco-memento-mine>
         <label htmlFor="memento-comment" className="form-label" style={TITLE}>

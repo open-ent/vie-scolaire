@@ -557,6 +557,7 @@
   "viescolaire.link.group.edit": "Attach the cycle",
   "viescolaire.manager": "Management",
   "viescolaire.memento.onglet.title": "Student memento",
+  "viescolaire.memento.summon": "Summon this student",
   "viescolaire.memento.mine": "My memo on this student",
   "viescolaire.memento.share": "Share this memo",
   "viescolaire.memento.share.hint": "Unchecked, only you can read this memo. Checked, the other teachers and staff with access to this student's memento can read it, but not edit it. You can uncheck it at any time: the memo becomes private again immediately.",
