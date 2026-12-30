@@ -54,8 +54,25 @@ public abstract class InitWorker extends AbstractVerticle {
         initService = new DefaultInitService(serviceFactory);
         periodeAnneeService = new DefaultPeriodeAnneeService();
 
-        vertx.eventBus().consumer(this.getClass().getName(), this::run);
+        vertx.eventBus().consumer(this.getClass().getName(), this::dispatch);
     }
+
+    /**
+     * Chaque initialisation a sa propre instance, donc son propre établissement. Sans cela, une école et un collège lancés
+     * à la même seconde se mélangent : les cours « ÉCOLE » de l'école sont créés dans le collège.
+     */
+    protected void dispatch(Message<JsonObject> event) {
+        InitWorker job = newJob();
+        job.init(vertx, context);
+        job.initContext = initContext;
+        job.timelineHelper = timelineHelper;
+        job.initService = initService;
+        job.periodeAnneeService = periodeAnneeService;
+        job.run(event);
+    }
+
+    /** Nouvelle instance vierge du même type. */
+    protected abstract InitWorker newJob();
 
     protected void run(Message<JsonObject> event) {
         form = new InitFormModel(event.body().getJsonObject(Field.PARAMS));

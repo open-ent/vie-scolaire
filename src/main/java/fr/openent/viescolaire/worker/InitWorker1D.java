@@ -6,6 +6,11 @@ import io.vertx.core.*;
 
 public class InitWorker1D extends InitWorker {
     @Override
+    protected InitWorker newJob() {
+        return new InitWorker1D();
+    }
+
+    @Override
     protected Future<Void> initTimeSlots() {
         Promise<Void> promise = Promise.promise();
 
