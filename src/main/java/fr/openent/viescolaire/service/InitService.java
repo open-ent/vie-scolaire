@@ -14,6 +14,12 @@ public interface InitService {
 
     Future<Void> launchInitWorker(UserInfos user, String structureId, InitFormModel form, JsonObject i18nParams);
 
+    /**
+     * Indique si l'établissement est une école du premier degré.
+     * Ex. « ECOLE MATERNELLE » : true ; « COLLEGE » ou type inconnu : false.
+     */
+    Future<Boolean> isPrimarySchool(String structureId);
+
     Future<InitTeachers> getTeachersStatus(String structureId);
 
     /**
