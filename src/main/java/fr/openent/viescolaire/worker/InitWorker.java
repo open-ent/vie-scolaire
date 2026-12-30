@@ -68,12 +68,10 @@ public abstract class InitWorker extends AbstractVerticle {
         log.info(String.format("[Viescolaire@%s::run] Starting worker %s process, initializing structure %s",
                 this.getClass().getSimpleName(), this.getClass().getSimpleName(), structureId));
 
-        Future.all(Arrays.asList(setInitStatus(), initTimeSlots(), initSubjects()))
-                .compose(r -> initServices())
-                .compose(r -> initSchoolYear())
-                .compose(r -> initExclusionPeriods())
-                .compose(r -> initCourses())
-                .compose(r -> initPresences())
+        // Matière, services et cours « ÉCOLE » : écoles du premier degré seulement. Ex. un collège reçoit l'année, la trame
+        // horaire et les vacances, mais pas de cours « ÉCOLE » de 8 h à 12 h et de 13 h à 17 h dans chaque classe.
+        initService.isPrimarySchool(structureId)
+                .compose(primary -> primary ? initPrimarySchool() : initSecondarySchool())
                 .compose(r -> sendNotification(owner.getId(), false))
                 .onSuccess(r -> {
                     log.info(String.format("[Viescolaire@%s::run] Structure %s initialized",
@@ -85,6 +83,23 @@ public abstract class InitWorker extends AbstractVerticle {
                             this.getClass().getSimpleName(), structureId, err.getMessage()), err);
                     sendNotification(owner.getId(), true);
                 });
+    }
+
+    private Future<Void> initPrimarySchool() {
+        return Future.all(Arrays.asList(setInitStatus(), initTimeSlots(), initSubjects()))
+                .compose(r -> initServices())
+                .compose(r -> initSchoolYear())
+                .compose(r -> initExclusionPeriods())
+                .compose(r -> initCourses())
+                .compose(r -> initPresences());
+    }
+
+    private Future<Void> initSecondarySchool() {
+        log.info(String.format("[Viescolaire@%s::run] Structure %s is not a primary school : no default subject, services, " +
+                "courses nor primary presences settings", this.getClass().getSimpleName(), structureId));
+        return Future.all(Arrays.asList(setInitStatus(), initTimeSlots()))
+                .compose(r -> initSchoolYear())
+                .compose(r -> initExclusionPeriods());
     }
 
     protected Future<Void> sendNotification(String userId, boolean isError) {

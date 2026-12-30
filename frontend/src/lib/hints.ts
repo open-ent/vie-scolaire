@@ -59,7 +59,7 @@ export const HINTS: Record<string, Hint> = {
     example: "Mathématiques en 3e A a un coefficient 2 ; pour le « Brevet blanc » on saisit 3 : les mathématiques comptent 3 dans la moyenne du brevet blanc, et toujours 2 dans les trimestres.",
   },
   "school.initialisation": {
-    text: "Crée d'un coup les bases de l'établissement : l'année scolaire, la trame horaire par défaut (lundi au vendredi, mercredi après-midi libre), les vacances de la zone choisie, la matière et le service par défaut. À faire une fois, en début de vie de l'établissement ; si une année existe déjà, elle est mise à jour. « Réinitialiser » remet l'établissement à « non initialisé » et supprime les cours et services créés avec la matière par défaut.",
+    text: "Crée d'un coup les bases de l'établissement : l'année scolaire, la trame horaire par défaut (lundi au vendredi, mercredi après-midi libre), les vacances de la zone choisie. Pour une école maternelle ou élémentaire, il crée aussi une matière « École » et ses cours (exemple : CP, lundi de 8 h à 12 h et de 13 h à 17 h). Pour un collège ou un lycée, aucun cours n'est créé. À faire une fois, en début de vie de l'établissement ; si une année existe déjà, elle est mise à jour. « Réinitialiser » remet l'établissement à « non initialisé » et supprime les cours et services créés avec la matière par défaut.",
     example: "Du 1er septembre 2026 au 4 juillet 2027, zone B (Morlaix) : l'établissement passe à « Initialisé » en quelques secondes, avec ses vacances et ses plages horaires.",
   },
   "school.exclusions": {
