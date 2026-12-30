@@ -54,8 +54,25 @@ public abstract class InitWorker extends AbstractVerticle {
         initService = new DefaultInitService(serviceFactory);
         periodeAnneeService = new DefaultPeriodeAnneeService();
 
-        vertx.eventBus().consumer(this.getClass().getName(), this::run);
+        vertx.eventBus().consumer(this.getClass().getName(), this::dispatch);
     }
+
+    /**
+     * Chaque initialisation a sa propre instance, donc son propre établissement. Sans cela, une école et un collège lancés
+     * à la même seconde se mélangent : les cours « ÉCOLE » de l'école sont créés dans le collège.
+     */
+    protected void dispatch(Message<JsonObject> event) {
+        InitWorker job = newJob();
+        job.init(vertx, context);
+        job.initContext = initContext;
+        job.timelineHelper = timelineHelper;
+        job.initService = initService;
+        job.periodeAnneeService = periodeAnneeService;
+        job.run(event);
+    }
+
+    /** Nouvelle instance vierge du même type. */
+    protected abstract InitWorker newJob();
 
     protected void run(Message<JsonObject> event) {
         form = new InitFormModel(event.body().getJsonObject(Field.PARAMS));
@@ -68,12 +85,10 @@ public abstract class InitWorker extends AbstractVerticle {
         log.info(String.format("[Viescolaire@%s::run] Starting worker %s process, initializing structure %s",
                 this.getClass().getSimpleName(), this.getClass().getSimpleName(), structureId));
 
-        Future.all(Arrays.asList(setInitStatus(), initTimeSlots(), initSubjects()))
-                .compose(r -> initServices())
-                .compose(r -> initSchoolYear())
-                .compose(r -> initExclusionPeriods())
-                .compose(r -> initCourses())
-                .compose(r -> initPresences())
+        // Matière, services et cours « ÉCOLE » : écoles du premier degré seulement. Ex. un collège reçoit l'année, la trame
+        // horaire et les vacances, mais pas de cours « ÉCOLE » de 8 h à 12 h et de 13 h à 17 h dans chaque classe.
+        initService.isPrimarySchool(structureId)
+                .compose(primary -> primary ? initPrimarySchool() : initSecondarySchool())
                 .compose(r -> sendNotification(owner.getId(), false))
                 .onSuccess(r -> {
                     log.info(String.format("[Viescolaire@%s::run] Structure %s initialized",
@@ -85,6 +100,23 @@ public abstract class InitWorker extends AbstractVerticle {
                             this.getClass().getSimpleName(), structureId, err.getMessage()), err);
                     sendNotification(owner.getId(), true);
                 });
+    }
+
+    private Future<Void> initPrimarySchool() {
+        return Future.all(Arrays.asList(setInitStatus(), initTimeSlots(), initSubjects()))
+                .compose(r -> initServices())
+                .compose(r -> initSchoolYear())
+                .compose(r -> initExclusionPeriods())
+                .compose(r -> initCourses())
+                .compose(r -> initPresences());
+    }
+
+    private Future<Void> initSecondarySchool() {
+        log.info(String.format("[Viescolaire@%s::run] Structure %s is not a primary school : no default subject, services, " +
+                "courses nor primary presences settings", this.getClass().getSimpleName(), structureId));
+        return Future.all(Arrays.asList(setInitStatus(), initTimeSlots()))
+                .compose(r -> initSchoolYear())
+                .compose(r -> initExclusionPeriods());
     }
 
     protected Future<Void> sendNotification(String userId, boolean isError) {

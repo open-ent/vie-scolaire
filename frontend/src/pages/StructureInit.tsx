@@ -20,7 +20,7 @@ const MODULES: Array<{ key: keyof ModulesConfig; label: [string, string]; desc: 
 
 /**
  * Initialisation de l'établissement (second degré) : crée d'un coup l'année scolaire, la trame horaire par défaut, les
- * vacances de la zone choisie, la matière et le service par défaut. Réservé à l'administrateur de l'établissement.
+ * vacances de la zone choisie ; pour une école seulement, la matière « École », ses services et ses cours. Réservé à l'administrateur de l'établissement.
  * Ex. du 01/09/2026 au 04/07/2027, zone B (Morlaix) : l'établissement passe à « Initialisé ».
  */
 export const StructureInit = () => {
@@ -53,7 +53,7 @@ export const StructureInit = () => {
     try {
       if (kind === "init") {
         await initService.initialize(structure.id, initPayload(start, end, zone));
-        setNotice({ ok: true, text: t("viescolaire.init.launched", { defaultValue: "Initialisation lancée : l'année scolaire, la trame horaire et la matière par défaut sont créées en arrière-plan, quelques secondes suffisent." }) });
+        setNotice({ ok: true, text: t("viescolaire.init.launched", { defaultValue: "Initialisation lancée : l'année scolaire, la trame horaire et les vacances sont créées en arrière-plan, quelques secondes suffisent." }) });
         // Le serveur travaille en tâche de fond : on relit l'état à quelques reprises.
         for (const delay of [2000, 4000, 6000]) {
           await new Promise((r) => setTimeout(r, delay));
@@ -178,7 +178,7 @@ export const StructureInit = () => {
           <p>
             {confirm === "reset"
               ? t("viescolaire.init.resetBody", { defaultValue: "L'établissement redevient « non initialisé » : les cours et les services créés avec la matière par défaut sont supprimés. Voulez-vous continuer ?" })
-              : t("viescolaire.init.launchBody", { defaultValue: "Vous allez créer l'année scolaire, la trame horaire par défaut et la matière par défaut de cet établissement. Si une année existe déjà, elle est mise à jour. Voulez-vous continuer ?" })}
+              : t("viescolaire.init.launchBody", { defaultValue: "Vous allez créer l'année scolaire, la trame horaire par défaut et les vacances de cet établissement. Pour une école maternelle ou élémentaire, une matière « École » et ses cours sont aussi créés ; pour un collège ou un lycée, aucun cours n'est créé. Si une année existe déjà, elle est mise à jour. Voulez-vous continuer ?" })}
           </p>
         </Modal.Body>
         <Modal.Footer>

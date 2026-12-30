@@ -69,6 +69,24 @@ public class DefaultInitService implements InitService {
     }
 
     @Override
+    public Future<Boolean> isPrimarySchool(String structureId) {
+        Promise<Boolean> promise = Promise.promise();
+        String query = "MATCH (s:Structure) WHERE s.id = $structureId RETURN s.type AS type, s.name AS name";
+
+        neo4j.execute(query, new JsonObject().put(Field.STRUCTUREID, structureId), Neo4jResult.validUniqueResultHandler(res -> {
+            if (res.isLeft()) {
+                LOGGER.error(String.format("[Viescolaire@%s::isPrimarySchool] Failed to retrieve structure type : %s",
+                        this.getClass().getSimpleName(), res.left().getValue()));
+                promise.fail(res.left().getValue());
+            } else {
+                JsonObject structure = res.right().getValue();
+                promise.complete(PrimarySchoolHelper.isPrimarySchool(structure.getString(Field.TYPE), structure.getString(Field.NAME)));
+            }
+        }));
+        return promise.future();
+    }
+
+    @Override
     public Future<InitTeachers> getTeachersStatus(String structureId) {
         Promise<InitTeachers> promise = Promise.promise();
 
@@ -416,7 +434,9 @@ public class DefaultInitService implements InitService {
                 .onSuccess(subject -> {
 
                     this.resetCourses(structureId, subject != null ? subject.getId() : null)
-                            .compose(res ->  this.servicesService.deleteServiceBySubjectId(structureId, subject.getId()))
+                            // Collège ou lycée : aucune matière « ÉCOLE », donc aucun service à supprimer.
+                            .compose(res -> subject == null ? Future.<Void>succeededFuture() :
+                                    this.servicesService.deleteServiceBySubjectId(structureId, subject.getId()).<Void>mapEmpty())
                             .compose(res -> this.setInitializationStatus(structureId, false))
                             .onSuccess(res -> promise.complete())
                             .onFailure(fail -> {
