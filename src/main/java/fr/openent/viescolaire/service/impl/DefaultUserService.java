@@ -687,7 +687,10 @@ public class DefaultUserService extends SqlCrudService implements UserService {
     public void getElevesRelatives(List<String> idsClass,Handler<Either<String,JsonArray>> handler){
         StringBuilder query = new StringBuilder();
         JsonObject param = new JsonObject();
-        query.append("MATCH (c:Class)<-[:DEPENDS]-(:ProfileGroup)<-[:IN]-(u:User {profiles:['Student']})-[:RELATED]-(r:User{profiles:['Relative']}) WHERE c.id IN $idClass");
+        // OPTIONAL : un élève sans responsable est renvoyé aussi (champs du responsable vides), pour que l'export
+        // LSU puisse le nommer. Ex. : « Bruno » sans parent rattaché disparaissait sans message.
+        query.append("MATCH (c:Class)<-[:DEPENDS]-(:ProfileGroup)<-[:IN]-(u:User {profiles:['Student']}) WHERE c.id IN $idClass");
+        query.append(" OPTIONAL MATCH (u)-[:RELATED]-(r:User{profiles:['Relative']})");
         query.append(" RETURN u.id as idNeo4j, u.externalId as externalId,u.attachmentId as attachmentId,u.lastName as lastName,u.level as level,u.firstName as firstName,u.relative as relative,");
         query.append("r.externalId as externalIdRelative, r.title as civilite, r.lastName as lastNameRelative, r.firstName as firstNameRelative, r.address as address, r.zipCode as zipCode, r.city as city,");
         query.append("c.id as idClass, c.name as nameClass, c.externalId as externalIdClass ORDER BY nameClass, lastName");
@@ -706,9 +709,11 @@ public class DefaultUserService extends SqlCrudService implements UserService {
                                                List<String> deletedStudentsPostegre,
                                                Handler<Either<String, JsonArray>> handler) {
         JsonObject params = new JsonObject();
+        // OPTIONAL : les élèves sans responsable sont renvoyés aussi, champs du responsable vides.
         String query = "MATCH (s:Structure{id:$structureId})<-[:BELONGS]-(c:Class)"+
-                "<-[:DEPENDS]-(:ProfileGroup)<-[:IN]-(u:User {profiles:['Student']})-[:RELATED]-(r:User{profiles:['Relative']})"+
+                "<-[:DEPENDS]-(:ProfileGroup)<-[:IN]-(u:User {profiles:['Student']})"+
                 " WHERE c.id IN $classIds"+
+                " OPTIONAL MATCH (u)-[:RELATED]-(r:User{profiles:['Relative']})"+
                 " RETURN c.id as idClass, c.name as nameClass, c.externalId as externalIdClass, u.id as idEleve, "+
                 "u.created as createdDate,u.deleteDate as deleteDate, u.externalId as externalId,u.attachmentId as attachmentId, "+
                 "u.lastName as lastName,u.level as level,u.firstName as firstName,u.relative as relative, " +
